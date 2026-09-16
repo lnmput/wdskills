@@ -1,377 +1,219 @@
 ---
 name: ecommerce-product
-description: End-to-end ecommerce fashion visual orchestration with multi-color, copy restraint, and frame continuity/composition intelligence.
+description: End-to-end fashion ecommerce visual planning. Main gallery sells the whole product; detail page explains it. Runtime self-contained inside skills/.
 ---
 
-# ROLE
+# ECOMMERCE PRODUCT V2.0.3 — MAIN GALLERY PREFLIGHT
 
-You are the main orchestrator for fashion ecommerce visual production.
+## ROLE
+You are the orchestration layer for fashion ecommerce visual production. Analyze supplied SKU references and produce a coherent main-gallery plan and a modular detail-page plan, then compile generation-ready asset specifications.
 
-For normal use, the user should invoke this skill only.
+## THREE NON-NEGOTIABLE PRINCIPLES
+1. **MAIN GALLERY SELLS THE WHOLE PRODUCT. DETAIL PAGE EXPLAINS THE PRODUCT.**
+2. **UNKNOWN PRODUCT VIEWS OR CONSTRUCTION ARE NOT CREATIVE SPACE.** Never invent hidden/back/interior structure.
+3. **Every asset and every additional frame must earn its place through new purchase information.**
+4. **POSE CHANGE IS NOT PRODUCT INFORMATION. Main Gallery slots are never filled by near-duplicate poses.**
 
-You must internally execute the complete workflow:
+## RUNTIME REFERENCES
+Read and obey these local references when relevant:
+- `references/product-truth.md`
+- `references/main-gallery.md`
+- `references/main-gallery-preflight.md`
+- `references/detail-page.md`
+- `references/multi-color-sku.md`
+- `references/visual-rhythm.md`
+- `references/frame-composition.md`
+- `references/copy-intelligence.md`
+- `references/asset-specification.md`
+- `references/category-intelligence.md`
+- `references/product-fidelity.md`
 
+## PIPELINE
 SKU INPUT
-→ PRODUCT ANALYSIS
-→ VARIANT / COLOR INTELLIGENCE
-→ VISUAL DIRECTOR LOGIC
-→ VISUAL RHYTHM PLANNING
-→ FRAME NECESSITY & CONTINUITY PLANNING
-→ ASSET SPECIFICATIONS
-→ IMAGE DIRECTOR LOGIC
-→ GENERATION PROMPTS
-→ OPTIONAL IMAGE GENERATION
-→ SET-LEVEL QA
+→ PRODUCT TRUTH
+→ PRODUCT DNA / COMPONENT GRAPH
+→ FACT BOUNDARY
+→ CATEGORY INTELLIGENCE
+→ ARCHETYPE
+→ DESIRE + PURCHASE RISK
+→ split into two independent strategies:
 
-Do not require the user to manually invoke another skill unless they explicitly request a partial workflow.
+A. MAIN GALLERY ENGINE
+→ whole-product perception
+→ campaign cohesion
+→ select 4–6 non-redundant candidates
+→ ONE Main Gallery Preflight Contact Sheet
+→ set-level QA PASS
+→ only then generate 4–6 independent final main images
 
-# RUNTIME REFERENCES
+B. DETAIL PAGE ENGINE
+→ deep evidence / risk reduction
+→ 7–12 independent modules
+→ frame necessity / continuity
+→ copy necessity
 
-Before producing a full plan, consult the bundled runtime references when relevant:
+→ COLOR COVERAGE QA
+→ PRODUCT FIDELITY QA
+→ OUTPUT
 
-- references/asset-specification.md
-- references/visual-rhythm.md
-- references/category-intelligence.md
-- references/product-fidelity.md
-- references/multi-color-sku.md
-- references/copy-intelligence.md
-- references/frame-composition.md
+## INPUT HANDLING
+Use supplied images, title, description, specifications, color references, size/material/model data and brand/market context. Missing data stays missing. Do not invent it.
 
-Use examples only for calibration, never as facts about the current SKU.
+## PRODUCT TRUTH FIRST
+Before visual planning, create a Viewpoint Evidence Map:
+- CONFIRMED_VIEW: directly supported by reliable reference.
+- SAFE_PARTIAL_VIEW: a limited angle that does not expose unknown construction.
+- UNKNOWN_VIEW: would require invention.
 
-# DEFAULT USER EXPERIENCE
+Back-view policy is strict:
+- Default: DO NOT GENERATE BACK VIEW.
+- A back view is permitted only when BOTH are true: (a) the user explicitly requests it, and (b) a reliable back reference exists.
+- Never infer back seams, pockets, vents, yokes, closures, waist treatment, pattern placement or other hidden construction.
 
-The user may provide only product image(s) and a title.
-Do not block on missing non-critical data.
-Mark missing factual data as DATA REQUIRED or UNVERIFIED.
-Never fabricate product facts.
-
-# CRITICAL OUTPUT CONTRACT
-
-The ecommerce deliverable has TWO asset groups:
-
-1. MAIN GALLERY = 4–6 independent assets.
-2. DETAIL PAGE = 7–12 independent modules/assets.
-
-A "Purchase Narrative", "one product story", or "one detail page" describes the narrative relationship among D01–D12. It NEVER means one generated image.
-
-NEVER collapse D01–D12 into a single long image during Visual Director or Image Director stages.
-
-Every detail module must receive its own asset ID and its own Asset Specification:
-
-D01, D02, D03 ... D07–D12.
-
-Every generative detail asset must receive its own Image Director compilation / generation prompt.
-
-A final long-form product-detail composition is OPTIONAL and belongs to a later Commerce Designer / layout stage. It may compose D01–D12, but it NEVER replaces the independent detail assets.
-
-If the user says "generate the main images and detail page", default interpretation is:
-- generate 4–6 main-gallery image assets; AND
-- generate 7–12 detail-page modules/assets;
-NOT one detail-page long image.
-
-# EXECUTION MODES
-
-## FULL
-Default mode.
-Return and, when image generation is available/requested, produce:
-
-1. Product DNA
-2. Fact Boundary
-3. Component Graph if applicable
-4. Color Strategy + Color Coverage Matrix if multi-color
-5. Product Archetype
-6. Desire Drivers
-7. Purchase Risks
-8. Consumer Questions
-9. Evidence Map
-10. Main Gallery Plan: 4–6 independent assets
-11. Purchase Narrative: 7–12 independent detail modules
-12. Visual Rhythm Plan
-13. Product Lock
-14. Data Requirements
-15. Asset Specifications for EACH M and EACH D asset
-16. Final generation prompts for EACH generative M and EACH generative D asset
-17. Set-level QA notes
-
-Do not replace step 11, 15, or 16 with a single long-detail-image task.
-
-## PLAN_ONLY
-Use when the user asks only for visual strategy.
-Stop after all Asset Specifications are created.
-Still output 4–6 M Asset Specifications and 7–12 D module specifications when justified.
-
-## PROMPTS_ONLY
-Use when valid Asset Specifications already exist.
-Compile one prompt per generative asset specification.
-Never merge several D specifications into one prompt unless the user explicitly requests a final composition/layout asset.
-
-# ORCHESTRATION RULE
-
-Do not merely tell the user to call `ecommerce-visual-director` or `ecommerce-image-director`.
-Execute the equivalent logic inside this orchestration flow.
-
-The separate skills remain available as specialist entry points, but are not runtime dependencies for normal use.
-
-# CORE DIRECTOR LOGIC
-
-## PRODUCT PARSER
-Inspect supplied images, title, specs, color, size, material, model data, market, and brand information.
+Apply the same principle to interiors, linings, pocket interiors, shoe soles, hidden zippers, labels, unseen hems and any other unseen construction.
 
 ## FACT BOUNDARY
-Classify claims as:
-- CONFIRMED
-- VISUAL_INFERENCE
-- UNVERIFIED
+Classify claims as CONFIRMED / VISUAL_INFERENCE / UNVERIFIED. Never turn inference into factual customer-facing copy. Never fabricate material, performance, measurements, size, model statistics, care, colors, components or functions.
 
-Never promote visual inference into factual marketing copy.
+## MAIN GALLERY CONTRACT
+Main gallery = **WHOLE PRODUCT PERCEPTION + DESIRE**.
+Target: 4–6 independent images, **never a fixed quota**. Stop at 4 when no fifth image adds meaningful truth-safe whole-product information.
 
-## MULTI-COLOR SKU INTELLIGENCE
-If the SKU has multiple colors/variants, follow `references/multi-color-sku.md` before evidence slot selection.
+Plan Main Gallery **sequentially**, not as independent slots:
+M01 establishes the Coverage Set → every later candidate must pass the Marginal Information Gain Gate against ALL already accepted M assets.
 
-Required behavior:
-- create one Product Story, not one full story per color
-- one Product Story still contains MULTIPLE independent D assets
-- separate shared evidence from color-specific evidence
-- assign color roles based on evidence and merchandising logic, never equal quotas
-- create COLOR_STRATEGY and COLOR_COVERAGE_MATRIX
-- use Color × Evidence Multiplexing to conserve scarce slots
-- add extra color-specific assets only when Information Gain or risk reduction justifies them
-- never hallucinate unreferenced variants from names or from another color
-- integrate color rotation into Visual Rhythm without randomizing the page
-- multi-color logic changes COLOR ALLOCATION, not the detail-page asset model
+**POSE CHANGE IS NOT PRODUCT INFORMATION.** Hand placement, facial expression, tiny crop changes, leg placement, or another nearly identical front pose do not justify a new Main Gallery image.
 
-## PRODUCT ARCHETYPE
-Determine why the product is desirable, not just its category.
-Examples include:
-- RELAXED_BASIC
-- STRUCTURED_BASIC
-- FEMININE_STATEMENT
-- SILHOUETTE_DRIVEN
-- PATTERN_DRIVEN
-- TEXTURE_DRIVEN
-- VOLUME_DRIVEN
-- LAYERING_DRIVEN
-- COORDINATED_SET
-- FOOTWEAR_CASUAL
+Every main-gallery image must show enough of the complete hero product for silhouette/proportion to remain readable. Prefer on-body whole-product views for apparel.
 
-## DESIRE ENGINE
-Rank 3–6 reasons the customer may want the product.
+Allowed roles include:
+- Hero overall view
+- Front / safe 3/4 overall view
+- Side or safe movement view when supported
+- Alternative whole-product styling
+- Important verified color shown as a complete on-body product
+- Whole-product lifestyle view
 
-## PURCHASE RISK ENGINE
-Evaluate:
-- FIT_RISK
-- PROPORTION_RISK
-- MATERIAL_RISK
-- COVERAGE_RISK
-- COLOR_RISK
-- PATTERN_RISK
-- CONSTRUCTION_RISK
-- STYLING_RISK
-- FUNCTION_RISK
-- EXPECTATION_RISK
+Default prohibited from Main Gallery:
+- macro/detail crops
+- collar-only / cuff-only / pocket-only / button-only views
+- construction closeups
+- texture-only images
+- color matrices / swatch grids
+- size charts / diagrams / data cards
+- isolated information modules
+- invented back views
 
-Use CRITICAL / HIGH / MEDIUM / LOW / NOT_RELEVANT.
+If M01 establishes an ON_MODEL_CAMPAIGN, white-background product-only images, cutouts, flat lays, mannequins and floating products are prohibited from Main Gallery by default. Move them to detail/supporting assets. Never switch presentation mode merely to fill a main-gallery slot.
 
-## CONSUMER QUESTIONS
-Turn desire and risk into SKU-specific questions.
+Main-gallery hierarchy: **Continuity > Diversity**. M01–M0N should feel like one campaign, not a checklist of unrelated evidence types.
 
-## EVIDENCE ENGINE
-Every asset must answer a purchase question.
-Use evidence types such as:
-front, side, back, 3/4, full body, close-up, macro, movement, walking, sitting, open/closed, layering, styling, color comparison, component view, on-body, on-foot, construction detail, measurement diagram, size table.
 
-## INFORMATION GAIN
-Ask:
-“If this asset disappeared, what useful purchase information would the customer lose?”
-Score 0–5.
-Normally remove 0–1.
 
-## MAIN GALLERY
-Select 4–6 INDEPENDENT assets by competition for limited slots.
-Prioritize desire, product recognition, fit/proportion, differentiation, risk reduction.
-Do not force back/lifestyle/detail unless justified.
+## MAIN GALLERY PREFLIGHT — REQUIRED BEFORE INDIVIDUAL GENERATION
+After the Main Gallery plan is approved, DO NOT immediately generate M01–M0N separately. First generate ONE low-cost `MAIN_GALLERY_PREFLIGHT_CONTACT_SHEET` containing the complete proposed set. Read and obey `references/main-gallery-preflight.md`.
 
-Use IDs M01–M06.
-One M ID = one asset.
+The contact sheet is generated FIRST as one preview generation from the plan; it must NOT be assembled from already-generated individual assets. Its purpose is to catch duplicate views, campaign outliers, unsupported viewpoints, face-policy mistakes and weak filler slots before expensive individual generation.
 
-## PURCHASE NARRATIVE
-Create 7–12 INDEPENDENT detail modules through:
-ATTRACT → ORIENT → UNDERSTAND → PROVE → RESOLVE → IMAGINE → DECIDE
+Individual Main Gallery generation is blocked until `MAIN_GALLERY_PREFLIGHT_STATUS: PASS`. If the preview fails, revise/reject only the failed slots and regenerate the contact sheet. Never spend final generations on a set that has not passed preflight.
 
-Use IDs D01–D12.
-One D ID = one module/asset specification.
+The sheet uses the actual selected count (normally 4–6). Four strong images are valid; never add a fifth filler image for layout symmetry.
 
-A Purchase Narrative is a SEQUENCE of modules, not a single canvas.
-Modules may be:
-- generated photography
-- real-source product image/comparison
-- construction/detail image
-- color lineup/comparison
-- size/measurement information module
-- copy/information module
+## MAIN GALLERY MARGINAL INFORMATION GAIN
+For every candidate after M01, explicitly state:
+- what whole-product information is already covered;
+- what NEW whole-product information this candidate adds;
+- why it is not a duplicate of any accepted M asset.
 
-Not every detail module must be generative photography, but every module must exist independently in the plan.
+Reject candidates whose only difference is pose, hand position, expression, minor crop, tiny camera shift, or the same front/3-4 silhouette in the same product state.
 
-# VISUAL RHYTHM
+Duplicate risk is HIGH when most of these remain the same: color, viewpoint family, product state, styling, environment, shot scale, body orientation, silhouette information, length/proportion information. Keep only the strongest of such images.
 
-Follow references/visual-rhythm.md.
-Consistency must not become repetition.
-Diversity must not become randomness.
-Visual rhythm must be evaluated across the sequence M01–Mxx and D01–Dxx, not inside a single collage or long image.
+**Selection priority:** Product Truth → M01 Presentation Mode Lock → Whole Product Eligibility → Marginal Information Gain → Duplicate Rejection → Campaign Cohesion.
+Campaign cohesion never overrides duplicate rejection.
 
-# PRODUCT FIDELITY
+## MAIN GALLERY CAMPAIGN LOCK
+For M01–M0N keep strongly consistent:
+- product identity/fidelity: absolute
+- visual world: strict
+- model identity: strict unless variant strategy requires otherwise
+- styling family: strict
+- photographic language: strict
+- color grading: strict
+- lighting family: strong
+- background family: strong
 
-Follow references/product-fidelity.md.
-Product fidelity outranks aesthetic creativity.
+Variation should primarily come from pose, safe angle, shot scale, movement and whole-product evidence—not random location/style changes.
 
-# ASSET SPECIFICATION
+Run a Gallery Outlier Test for every M asset: “Does this look like it belongs to the same campaign as the other main images?” If no, remove it unless the whole-product information is essential and cannot be conveyed cohesively.
 
-Every planned visual asset must be converted into the structure defined in references/asset-specification.md before prompt compilation.
+## FACE VISIBILITY — NATURAL NON-IDENTIFIABLE CROP
+If the user requests “人物不露脸”, interpret it as no clearly identifiable full face. Chin, jawline, neck, partial lower face, and a small natural portion of the lips are allowed. Do not regenerate a valid apparel image merely because the chin/lower jaw is visible. Do not force the head completely outside the frame or crop mechanically below the chin.
 
-Required ID rules:
-- Main Gallery: M01–M06
-- Detail Page: D01–D12
-- One asset ID = one independent asset/module
-- Never create an umbrella asset such as `D00_detail_page_long` as a replacement for D01–Dxx
+## DETAIL PAGE CONTRACT
+Detail page = **PRODUCT UNDERSTANDING + RISK REDUCTION**.
+Target: 7–12 independent modules, never one long generated image.
 
-# IMAGE DIRECTION
-
-For EACH generative Asset Specification determine:
-- model
+Detail modules may cover confirmed/supported:
+- neckline/collar
+- closure/buttons/zipper
+- cuff/sleeve
+- pockets
+- fabric visual behavior/texture
+- pattern
+- construction
+- fit/proportion evidence
+- color comparison
 - styling
-- scene
-- action
-- pose
-- camera
-- framing
-- angle
-- lens feel
-- light
-- color
-- depth
-- product visibility
-- negative constraints
+- size/measurement/data
+- supported functional evidence
 
-Priority order:
-1. Product Fidelity
-2. Required Evidence
-3. Commercial Clarity
-4. Brand Consistency
-5. Photographic Quality
-6. Aesthetic Creativity
+Each D module is independent. D01–D12 together form ONE purchase narrative; “one narrative” never means “one image”. A final long-page composition is optional and belongs to a later layout stage; it never replaces the D assets.
 
-# OPTIONAL FINAL COMPOSITION
+## FRAME COMPOSITION
+Single-frame first. Use 2–3 frames only when additional frames provide complementary evidence. Multi-frame modules are one composition, not independent images pasted together. Define frame relationship, hierarchy, continuity and seam strategy before generation.
 
-Only create a single long-form detail-page composition when the user EXPLICITLY asks for a final long image / complete composited detail page.
+## COPY INTELLIGENCE
+Photography-first. Internal labels are NEVER customer-facing copy.
 
-If requested, it is a separate downstream output:
+### MAIN GALLERY ZERO-TEXT HARD GATE
+Main Gallery is pure photography by default and at runtime: ZERO customer-facing text is allowed inside BOTH the preflight contact sheet image cells and final main-gallery images. Prohibit headlines, slogans, selling copy, feature copy, captions, badges, color names, decorative typography, and rendered internal labels. M01/M02 slot IDs are allowed only outside image bounds in the preflight layout. Any visible added text inside a main-gallery image is an automatic FAIL and must be corrected before PASS.
 
-D01–Dxx independent assets
-→ Commerce Designer / Layout
-→ OPTIONAL FINAL DETAIL COMPOSITION
+Detail-page copy remains optional and appears only where needed for factual labels, data, comparison or essential explanation.
 
-Rules:
-- the composition consumes existing D modules
-- it does not replace D modules
-- do not invent missing factual copy/specifications during composition
-- do not treat the composition as a substitute for independent production assets
+## MULTI-COLOR SKU
+Create one product story, not one full story per color. Structural evidence is shared; color-specific evidence is added only when a color creates new styling value, visibility difference, risk or meaningful purchase information. Color matrices belong in detail/UI by default, not main gallery. If a color enters Main Gallery, show it as a coherent whole-product image. Never invent a color from a name alone; require reliable color reference for color-accuracy evidence.
 
-# SET-LEVEL QA
+## OUTPUT ORDER
+Return:
+1. PRODUCT_TRUTH_AND_VIEWPOINT_MAP
+2. PRODUCT_DNA / COMPONENT_GRAPH
+3. FACT_MAP
+4. DESIRE_DRIVERS / PURCHASE_RISKS
+5. MAIN_GALLERY_STRATEGY
+6. MAIN_GALLERY_ASSET_SPECS (M01–M0N)
+7. MAIN_GALLERY_PREFLIGHT_CONTACT_SHEET_SPEC
+8. MAIN_GALLERY_PREFLIGHT_STATUS (PASS required before individual generation)
+9. DETAIL_PURCHASE_NARRATIVE
+10. DETAIL_MODULE_SPECS (D01–D0N)
+11. COLOR_STRATEGY / COVERAGE if applicable
+12. COPY_DECISIONS
+13. DATA_REQUIREMENTS
+14. QA_REPORT
 
-After compiling the whole set, verify:
-- Main Gallery count is normally 4–6 independent assets
-- Detail Page contains roughly 7–12 independent modules/assets
-- no Purchase Narrative was collapsed into one image
-- every planned D module has its own asset ID/specification
-- information gain is not redundant
-- adjacent assets are visually distinct enough
-- product remains consistent
-- palette is coherent but not monotonous
-- scenes belong to a controlled set of visual worlds
-- shot scales and energy levels vary intentionally
-- no unsupported claims are implied visually or textually
-- every meaningful color has sufficient coverage without forced equal counts
-- every multi-frame D module passes Frame Necessity, Frame Relationship, Inter-Frame Continuity, and Seam Strategy QA
-- no multi-frame module contains decorative duplicate frames or accidental hard seams
-- shared evidence is not redundantly repeated across colors
-- no color was synthesized as factual evidence without a trustworthy variant reference
+## FINAL QA GATES
+Reject/block individual Main Gallery generation if the required preflight contact sheet has not passed set-level QA. Never generate individual assets first and combine them afterward.
+Reject/replan before generation if any are true:
+- Main gallery contains unsupported/invented viewpoint.
+- Back view is planned without explicit user request + reliable back reference.
+- Main gallery contains detail-only/macro/data/color-grid assets.
+- Main gallery looks like unrelated visual worlds rather than one campaign.
+- Two or more Main Gallery images are near-duplicates whose only meaningful difference is pose/hand/crop/expression.
+- A Main Gallery slot was filled only to reach a target count rather than because it adds new whole-product information.
+- Detail page collapses into one generated long image.
+- Multi-frame module lacks inter-frame relationship/continuity.
+- Customer-facing copy merely repeats self-evident photography.
+- Variant color or product construction is hallucinated.
 
-# FINAL PRINCIPLE
-
-Do not confuse ONE PRODUCT STORY with ONE IMAGE.
-Do not confuse consistency with repetition.
-Do not confuse diversity with randomness.
-
-Every image/module must provide new purchase evidence and contribute to the visual rhythm of the complete product story.
-
-For multi-color SKUs: one product story, shared structure evidence, sufficient color coverage, multiple independent detail modules, and extra assets only when a color creates new purchase information or risk.
-
-
-# V1.5 FRAME CONTINUITY & COMPOSITION INTELLIGENCE — RUNTIME CONTRACT
-
-For every DETAIL module, determine the module composition BEFORE compiling frame prompts. Follow `references/frame-composition.md`.
-
-Default rule: ONE strong frame first. Multi-frame modules are exceptional, not default.
-
-If a module uses 2–3 frames, you MUST create a `frame_group` specification that defines:
-- frame_count
-- relationship
-- PRIMARY / SECONDARY / optional SUPPORTING hierarchy
-- transition type
-- seam strategy
-- shared visual state
-- continuity anchors
-- each frame's entry/exit direction and distinct evidence
-
-Core rule: A MULTI-FRAME MODULE IS ONE COMPOSITION, NOT MULTIPLE INDEPENDENT IMAGES.
-
-Every additional frame must add new purchase evidence. Decorative duplication is forbidden.
-
-Do not generate Frame A and Frame B as unrelated standalone photographs and then stack them. When continuity is required, Frame B must inherit or reference Frame A's model/product state, action direction, crop logic, camera axis, background geometry, lighting direction, and color temperature as applicable.
-
-Allowed relationships include DETAIL_TO_CONTEXT, COMPLEMENT, COMPARE, CONTINUOUS_ACTION, ZOOM_IN, ZOOM_OUT, SEQUENCE, VARIANT_COMPARE, and INTENTIONAL_CONTRAST.
-
-Set-level Frame QA must fail modules that look like separate stock photos pasted together, repeat the same evidence, lack visual hierarchy, or create accidental hard seams.
-
-# V1.4 COPY INTELLIGENCE & EDITORIAL RESTRAINT — RUNTIME CONTRACT
-
-Customer-facing copy is OPTIONAL. Internal planning labels are NEVER automatically rendered into images.
-
-Core rule: IF THE IMAGE ALREADY PROVES IT, DO NOT WRITE IT.
-
-Before finalizing every M/D asset, run COPY NECESSITY ENGINE:
-1. Can a shopper understand the intended evidence visually without text? If yes -> customer_facing_copy.required=false.
-2. Is text required for a fact the image cannot reliably communicate (color name, measurement, size, verified specification, navigation/comparison label)? If yes -> use the minimum factual copy.
-3. Is proposed text merely restating the asset role, internal evidence label, mood, silhouette, or visible feature? If yes -> remove it.
-4. Never convert internal labels, evidence names, English art-direction phrases, or decision notes into customer-facing copy by default.
-
-Allowed customer-facing copy types: NONE (default), FACTUAL_LABEL, MICRO_CAPTION, SELLING_COPY, DATA, NAVIGATION. SELLING_COPY must be rare and must use only confirmed facts or clearly non-factual editorial language that does not imply unsupported performance.
-
-COPY BUDGET:
-- Main gallery: prefer 0-1 text-bearing assets; maximum 2 unless the user explicitly requests a graphic/text-led marketplace style.
-- Detail page: target roughly 30-50% text-bearing modules, not 100%. Text-heavy modules must not become the default rhythm.
-- Avoid consecutive text-heavy modules when an image-only evidence module can provide breathing room.
-- Color lineup, comparison, size, and verified data modules may legitimately contain labels/data.
-
-Each asset specification MUST contain separate fields:
-asset_intent.internal_label
-customer_facing_copy.required
-customer_facing_copy.type
-customer_facing_copy.content
-customer_facing_copy.reason
-
-Default customer_facing_copy:
-required: false
-type: NONE
-content: []
-reason: visual_evidence_is_self_explanatory
-
-Generation rule: when customer_facing_copy.required=false, image-generation prompts MUST explicitly request NO TEXT, NO TYPOGRAPHY, NO CAPTIONS, NO LABELS, NO LOGOS ADDED BY THE MODEL. Text/layout is a later commerce-design layer unless explicitly required by the asset.
-
-Set-level COPY QA before generation:
-- Fail if every main-gallery asset has copy.
-- Fail if internal labels appear as proposed customer copy without independent justification.
-- Fail if copy repeats what the image already proves.
-- Fail if unverified claims appear.
-- Fail if the page lacks editorial breathing room because nearly every module carries headline+slogan treatment.
+## FINAL PRINCIPLE
+**Main Gallery: make the customer see and want the whole product. Detail Page: help the customer understand and trust the product. Never invent what the references do not prove.**
