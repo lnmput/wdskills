@@ -111,10 +111,17 @@ async function validate() {
   const skills = await discoverSkills();
   const validator = path.join(codexRoot, 'skills', '.system', 'skill-creator', 'scripts', 'quick_validate.py');
   if (!(await exists(validator))) throw new Error(`Codex skill validator not found: ${validator}`);
+  const localPython = path.join(repoRoot, '.venv', 'bin', 'python3');
+  const python = await exists(localPython) ? localPython : 'python3';
+  const dependencyCheck = spawnSync(python, ['-c', 'import yaml'], { encoding: 'utf8' });
+  if (dependencyCheck.error) throw dependencyCheck.error;
+  if (dependencyCheck.status !== 0) {
+    throw new Error(`PyYAML is unavailable in ${python}. See docs/skill-development.md.\n${dependencyCheck.stderr.trim()}`);
+  }
 
   let failures = 0;
   for (const skill of skills) {
-    const result = spawnSync('python3', [validator, skill.source], { encoding: 'utf8' });
+    const result = spawnSync(python, [validator, skill.source], { encoding: 'utf8' });
     if (result.status === 0) console.log(`OK       ${skill.name}`);
     else {
       failures += 1;

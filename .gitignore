@@ -58,7 +58,8 @@ build/Release
 /ecommerce-visual-package/
 /generated-images/
 
-# Python bytecode
+# Python environment and bytecode
+/.venv/
 __pycache__/
 *.pyc
 

@@ -29,6 +29,15 @@ make update
 
 ## 排错命令
 
+如果校验提示缺少 `PyYAML`，在仓库根目录执行一次：
+
+```bash
+uv venv .venv
+uv pip install --python .venv/bin/python3 PyYAML
+```
+
+校验会优先使用仓库里的 `.venv`，无需激活环境。
+
 正常开发不需要这些命令：
 
 ```bash
