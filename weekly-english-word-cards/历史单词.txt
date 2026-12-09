@@ -1,6 +1,14 @@
+test,look,on
 an,and,ant,apple,boy,buy,baby
 beach,cat,cow,cup,come,do,day
 door,desk,egg,leg,left,best,fish
 fire,four,five,go,girl,goat,good
 his,hot,help,here,is,its,him
 pink,job,june,july,juice,key,milk
+cook
+kind
+lion
+love
+old
+cold
+my
