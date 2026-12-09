@@ -53,6 +53,14 @@ build/Release
 
 # Generated artifacts
 /output/
+/outputs/
+/ecommerce-product-output/
+/ecommerce-visual-package/
+/generated-images/
+
+# Python bytecode
+__pycache__/
+*.pyc
 
 # TypeScript cache
 *.tsbuildinfo

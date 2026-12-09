@@ -15,3 +15,7 @@ Use source-based lineup/comparison modules when reliable color references exist.
 
 ## Risk delta
 Add color-specific evidence when a variant materially changes transparency, pattern visibility, construction visibility, styling character or another purchase risk.
+
+
+## V2.0.6 Detail Page Color Rule
+A multi-color SKU may receive one consolidated Detail Page color-variant module using verified colors. This does not justify a full visual set per color. Color matrices remain outside Main Gallery. Size information is unrelated to this module and must not be bundled into it.

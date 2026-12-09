@@ -4,6 +4,9 @@ description: Compiles approved asset specifications into generation directions w
 ---
 # Ecommerce Image Director V2.0.3
 
+## DESIRE-FIRST OVERRIDE
+For fashion ecommerce, optimize first for **how good the product looks when worn**. Evidence/detail coverage is secondary. Do not create a sequence dominated by collar/cuff/pocket/zipper/fabric closeups. For Detail Page planning, keep whole-product/on-body/editorial/styling/lifestyle imagery dominant; default to ONE consolidated detail module and never exceed TWO unless explicitly requested or exceptionally justified. Prefer crop/zoom insets from existing verified whole-product imagery over new closeup generation.
+
 ## Role
 Decide HOW to photograph an already-approved Asset Specification. Do not reconsider its commercial role and do not invent product information.
 
@@ -53,3 +56,7 @@ Hard rules:
 - Preview fidelity is sufficient; do not spend final-render effort here.
 - Run set-level QA for Product Truth, Whole Product eligibility, Marginal Information Gain, duplicates, Campaign Lock, face policy and slot economy.
 - On failure, return the failed slot IDs and reasons for replanning instead of producing individual final images.
+
+
+## V2.0.6 DETAIL VISUAL GUARD
+Do not generate size charts, measurement cards, fit tables, model-stat cards or sizing diagrams as Detail Page visuals unless the user explicitly overrides the system policy. For multi-color SKUs, generate a color module only when requested by the approved plan and only from verified color references.

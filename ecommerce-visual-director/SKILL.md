@@ -2,7 +2,10 @@
 name: ecommerce-visual-director
 description: Specialist planning skill. Decides WHAT ecommerce visuals are needed, with strict separation between whole-product main gallery and deep-evidence detail page.
 ---
-# Ecommerce Visual Director V2.0.1
+# Ecommerce Visual Director V2.0.6
+
+## DESIRE-FIRST OVERRIDE
+For fashion ecommerce, optimize first for **how good the product looks when worn**. Evidence/detail coverage is secondary. Do not create a sequence dominated by collar/cuff/pocket/zipper/fabric closeups. For Detail Page planning, keep whole-product/on-body/editorial/styling/lifestyle imagery dominant; default to ONE consolidated detail module and never exceed TWO unless explicitly requested or exceptionally justified. Prefer crop/zoom insets from existing verified whole-product imagery over new closeup generation.
 
 ## Role
 Plan visual strategy; do not write final generation prompts.
@@ -25,7 +28,7 @@ Candidate roles may include hero, true front/fit, supported safe 3/4 or profile,
 Do not put macro/detail crops, color grids, data modules or construction closeups into Main Gallery.
 
 ## Detail Page
-Plan 7–12 independent modules for details, construction, material visual behavior, fit/risk evidence, styling, verified colors, comparisons and size/data. Never collapse detail modules into one generated long image.
+Plan 7–12 independent modules with whole-product wearing desire as the majority. Default to ONE consolidated detail module (maximum TWO). Include ONE consolidated color-variant module only when multiple verified colors exist. NEVER allocate a Detail Page visual module to size charts, measurements, model statistics, size recommendations or fit tables; those belong to ecommerce UI outside the visual story. Never collapse detail modules into one generated long image.
 
 ## Multi-frame detail modules
 Single-frame first. When multiple frames are justified, specify relationship, hierarchy, transition and continuity as one composition.
