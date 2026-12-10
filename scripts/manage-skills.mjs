@@ -12,15 +12,15 @@ const codexRoot = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
 function parseArgs(argv) {
   const args = [...argv];
   const command = args.shift() || 'status';
-  let dest = path.join(codexRoot, 'skills');
+  let destinations = [path.join(codexRoot, 'skills'), path.join(repoRoot, '.agents', 'skills')];
 
   while (args.length) {
     const flag = args.shift();
-    if (flag === '--dest' && args.length) dest = path.resolve(args.shift());
+    if (flag === '--dest' && args.length) destinations = [path.resolve(args.shift())];
     else throw new Error(`Unknown or incomplete option: ${flag}`);
   }
 
-  return { command, dest };
+  return { command, destinations: [...new Set(destinations)] };
 }
 
 async function exists(filePath) {
@@ -135,10 +135,19 @@ async function validate() {
   return failures ? 1 : 0;
 }
 
-async function update(dest) {
+async function forDestinations(destinations, operation) {
+  let code = 0;
+  for (const dest of destinations) {
+    console.log(dest);
+    if (await operation(dest)) code = 1;
+  }
+  return code;
+}
+
+async function update(destinations) {
   const validationCode = await validate();
   if (validationCode) return validationCode;
-  return sync(dest);
+  return forDestinations(destinations, sync);
 }
 
 async function selfTest() {
@@ -162,10 +171,10 @@ async function selfTest() {
 }
 
 async function main() {
-  const { command, dest } = parseArgs(process.argv.slice(2));
-  if (command === 'update') return update(dest);
-  if (command === 'status') return status(dest);
-  if (command === 'sync') return sync(dest);
+  const { command, destinations } = parseArgs(process.argv.slice(2));
+  if (command === 'update') return update(destinations);
+  if (command === 'status') return forDestinations(destinations, status);
+  if (command === 'sync') return forDestinations(destinations, sync);
   if (command === 'validate') return validate();
   if (command === 'test') return selfTest();
   throw new Error('Usage: manage-skills.mjs <update|status|sync|validate|test> [--dest PATH]');
