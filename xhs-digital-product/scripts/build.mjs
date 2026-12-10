@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+function usage() {
+  console.error('Usage: node build.mjs <output-dir>');
+  process.exit(1);
+}
+
+const rawOutDir = process.argv[2];
+if (!rawOutDir) usage();
+
+const outDir = path.resolve(rawOutDir);
+const productHtml = path.join(outDir, 'product.html');
+const slidesHtml = path.join(outDir, 'slides.html');
+
+if (!fs.existsSync(productHtml) || !fs.existsSync(slidesHtml)) {
+  console.error(`❌ Missing product.html or slides.html in: ${outDir}`);
+  process.exit(1);
+}
+
+async function loadPlaywright() {
+  const cwdRequire = createRequire(path.join(process.cwd(), 'package.json'));
+  for (const pkg of ['playwright', 'playwright-core']) {
+    try {
+      return cwdRequire(pkg);
+    } catch {}
+  }
+  for (const pkg of ['playwright', 'playwright-core']) {
+    try {
+      return await import(pkg);
+    } catch {}
+  }
+  console.error(
+    '❌ Could not resolve "playwright". Install it in your workspace with:\n   npm i -D playwright'
+  );
+  process.exit(1);
+}
+
+async function launchBrowser(chromium) {
+  try {
+    return await chromium.launch();
+  } catch (err) {
+    try {
+      return await chromium.launch({ channel: 'chrome' });
+    } catch {
+      throw err;
+    }
+  }
+}
+
+async function detectOverflow(page, selector, label) {
+  return page.evaluate(
+    ({ sel, lbl }) => {
+      const nodes = Array.from(document.querySelectorAll(sel));
+      const warnings = [];
+      nodes.forEach((el, idx) => {
+        const overflowY = Math.ceil(el.scrollHeight - el.clientHeight);
+        const overflowX = Math.ceil(el.scrollWidth - el.clientWidth);
+        if (overflowY > 2 || overflowX > 2) {
+          warnings.push(
+            `${lbl} #${idx + 1} overflows container (x: +${Math.max(0, overflowX)}px, y: +${Math.max(0, overflowY)}px)`
+          );
+        }
+      });
+      return { count: nodes.length, warnings };
+    },
+    { sel: selector, lbl: label }
+  );
+}
+
+const { chromium } = await loadPlaywright();
+const browser = await launchBrowser(chromium);
+
+try {
+  // 1. 渲染商业级 A4 打印版 PDF
+  const pdfPage = await browser.newPage({
+    viewport: { width: 794, height: 1123 },
+    deviceScaleFactor: 2
+  });
+  await pdfPage.goto(pathToFileURL(productHtml).href, { waitUntil: 'networkidle' });
+  const pdfCheck = await detectOverflow(pdfPage, '.page', 'PDF .page');
+  await pdfPage.pdf({
+    path: path.join(outDir, 'product.pdf'),
+    format: 'A4',
+    printBackground: true,
+    preferCSSPageSize: true,
+    margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' }
+  });
+  await pdfPage.close();
+
+  // 2. 渲染 5 张小红书 1080x1440 (3:4) 爆款组图
+  const slidePage = await browser.newPage({
+    viewport: { width: 1080, height: 1440 },
+    deviceScaleFactor: 2 // 输出 2160x2880 超清视网膜大图，防止小红书压缩模糊
+  });
+  await slidePage.goto(pathToFileURL(slidesHtml).href, { waitUntil: 'networkidle' });
+  const slideCheck = await detectOverflow(slidePage, '.slide', 'Carousel .slide');
+
+  const slides = await slidePage.locator('.slide').all();
+  if (slides.length === 0) {
+    throw new Error('No .slide elements found in slides.html');
+  }
+  for (let i = 0; i < slides.length; i++) {
+    const fileName = `slide_${String(i + 1).padStart(2, '0')}.png`;
+    await slides[i].screenshot({
+      path: path.join(outDir, fileName)
+    });
+  }
+  await slidePage.close();
+
+  const allWarnings = [...pdfCheck.warnings, ...slideCheck.warnings];
+  if (slides.length !== 5) {
+    allWarnings.push(`Expected 5 .slide elements in slides.html, found ${slides.length}`);
+  }
+  for (const w of allWarnings) {
+    console.warn(`⚠️  ${w}`);
+  }
+
+  console.log(
+    `✅ 成功生成：product.pdf (${pdfCheck.count} 页) 及 ${slides.length} 张小红书 3:4 组图 -> ${outDir}`
+  );
+} finally {
+  await browser.close();
+}
