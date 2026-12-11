@@ -1,62 +1,85 @@
 ---
 name: xhs-digital-product
-description: Generate a sellable A4 printable PDF digital product and a matching 5-slide 3:4 Xiaohongshu carousel with post copy in one workflow. Supports Track A (self-discipline, deep work, book action checklists) and Track B (elementary study sheets, phonics, math practice).
+description: Generate a sellable A4 printable PDF digital product with dual-platform promotional assets for Xiaohongshu (5-slide 3:4 carousel + post copy) and Xianyu (1:1 marketplace cover + SEO listing copy + SKU pricing + auto-delivery message) in one workflow. Supports Track A (self-discipline, deep work, book checklists) and Track B (elementary study sheets, phonics, math practice).
 ---
 
-# Xiaohongshu Digital Product & Carousel Studio (All-in-One)
+# Omnichannel Digital Product Studio (PDF + Xiaohongshu + Xianyu)
 
-End-to-end production pipeline that turns a topic or a day from a Xiaohongshu content plan into BOTH a commercial A4 printable PDF (`product.pdf`) and a 5-slide 3:4 Xiaohongshu image carousel (`slide_01.png`–`slide_05.png`) plus publish-ready copy, with zero external image generation API dependencies.
+End-to-end production pipeline that turns a topic or a day from a content plan into three ready-to-publish deliverables in `output/<slug>/` with zero external image generation API dependencies:
+1. **Commercial Product**: `product.pdf` (A4 print-ready).
+2. **Xiaohongshu Pack**: `xhs_slide_01.png`–`xhs_slide_05.png` (3:4 editorial carousel) + post copy.
+3. **Xianyu Pack**: `xianyu_cover.png` (1:1 high-converting square cover; inner gallery reuses `xhs_slide_02.png`–`05.png`) + SEO listing copy, SKU pricing table, and auto-delivery script.
 
 ## Execution Workflow
 
-### Step 1: Identify Track, Visual System & Output Slug
-Classify the request into one track and choose a URL-safe slug (`output/<slug>/`):
+### Step 1: Identify Track, Visual Themes & Output Slug
+Classify the request into one track and choose a URL-safe output directory (`output/<slug>/`):
 - **Track A (效率自律 / 超级个体 / 名著拆解)**:
-  - **Visual System**: Swiss International / Editorial Minimalist — high-contrast `#111111` ink on `#FAFAF8` warm paper (`#FFFFFF` for print), single accent `#2563EB` IKB Blue or `#D97706` Safety Amber, crisp `1px` hairline borders, strong typographic hierarchy.
+  - **Xiaohongshu Theme**: Swiss International / Editorial Minimalist (`#FAFAF8` warm paper, `#111111` ink, single accent `#2563EB` cobalt blue or `#D97706` safety amber, `1px` hairline borders).
+  - **Xianyu Cover Theme**: High-contrast e-commerce utility badge (bold `#2563EB` or `#111111` top banner, bright `#FACC15` yellow tag pills, crisp A4 sheet mockup).
 - **Track B (小学一页纸启蒙 / 科学鸡娃)**:
-  - **Visual System**: Study-Notes / Warm Educational Grid — soft cream `#FFFDF7` paper, rounded cards, clear Pinyin/four-line grids or inline SVG math/geometry diagrams, warm accent `#059669` Forest Green or `#EA580C` Coral Orange, generous handwriting space.
+  - **Xiaohongshu Theme**: Study-Notes / Warm Educational Grid (`#FFFDF7` cream paper, rounded cards, Pinyin/four-line grids or inline SVG geometry diagrams, warm accent `#059669` forest green or `#EA580C` coral orange).
+  - **Xianyu Cover Theme**: High-contrast sunshine yellow `#FBBF24` & emerald green `#059669` badge layout emphasizing `A4打印直出 / 含分离答案页 / 拍下秒发`.
 
-Read [`references/design-systems.md`](references/design-systems.md) for the exact CSS tokens, A4 `.page` geometry, and 5-slide `1080×1440` layout templates before writing HTML.
+Read [`references/design-systems.md`](references/design-systems.md) for the exact CSS tokens, A4 `.page` geometry, 5-slide `1080×1440` templates, and Xianyu `1080×1080` cover skeleton before writing HTML.
 
-*Completion Criterion*: Track (A or B), accent color, URL-safe `output/<slug>/` path, and page outline (Cover + Core Pages + Final Answer/Reflection Page) are determined.
+*Completion Criterion*: Track (A or B), dual-platform color tokens, `output/<slug>/` path, and PDF page outline (Cover + Core Pages + Final Answer/Reflection Page) are determined.
 
 ### Step 2: Generate Commercial A4 Printable PDF (`output/<slug>/product.html`)
 Write a single self-contained HTML file at `output/<slug>/product.html` designed strictly for A4 printing (`210mm × 297mm`) with zero external CDN, font, or image URLs:
-- Enforce `@page { size: A4; margin: 0; }` and fixed A4 `.page` containers (`width: 210mm; height: 297mm; padding: 16mm 15mm; page-break-after: always; overflow: hidden;` with `.page:last-child { page-break-after: auto; }`).
+- Enforce `@page { size: A4; margin: 0; }` and fixed A4 `.page` containers (`width: 210mm; height: 297mm; padding: 16mm 15mm 18mm; page-break-after: always; overflow: hidden;` with `.page:last-child { page-break-after: auto; }`).
 - Use the Chinese-safe font stack: `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif`.
 - Build three required sections:
   1. **Cover Page (Page 1)**: Editorial title, target-outcome badge, concise usage instructions, and clean grid summary.
-  2. **Core Action / Practice Pages**: Structured checklists (`☐`), daily trackers, or structured exercises with ample whitespace for pen/pencil handwriting and B&W print legibility.
+  2. **Core Action / Practice Pages**: Structured checklists (`☐`), daily trackers, or exercises with generous whitespace for pen/pencil handwriting and crisp B&W print legibility.
   3. **Answer Key / Reflection Page (Final Page)**: Separated spoiler-free answer key (Track B) or 30-day review & completion sign-off sheet (Track A).
 
-*Completion Criterion*: `output/<slug>/product.html` exists, uses `.page` containers for every A4 sheet, references zero external URLs, and includes all three required sections.
+*Completion Criterion*: `output/<slug>/product.html` exists, wraps every sheet in `.page`, references zero external URLs, and includes all three required sections.
 
-### Step 3: Generate 5-Slide 3:4 Xiaohongshu Carousel (`output/<slug>/slides.html`)
-Write a second self-contained HTML file at `output/<slug>/slides.html` containing **exact 5** `.slide` containers, each sized strictly to `width: 1080px; height: 1440px; overflow: hidden;` with safe padding (`72px`), minimum body font size `28px` for mobile readability, and matching Track A or Track B visual tokens:
-- **Slide 1 (Cover — Sparse Layout)**: High-impact pain-point headline (max 14 Chinese characters), subtitle badge, and a clean visual preview card of the A4 sheet.
-- **Slide 2 (Pain Point vs. Solution — Comparison Layout)**: 2-column contrast of "Before (混乱/无效努力)" vs. "After (一页纸清晰执行)".
-- **Slide 3 (Core Framework / Method — Balanced 3–4 Points Layout)**: Break down the core methodology or structure inside the PDF.
-- **Slide 4 (Detail Zoom-In — Dense Preview Layout)**: Concrete examples, daily checkboxes, or sample exercises that motivate readers to zoom in and bookmark.
-- **Slide 5 (Summary & CTA — Flow/Checklist Layout)**: 3-step usage guide + soft call-to-action prompting readers to save/comment a keyword (compliant with Xiaohongshu anti-external-link rules).
+### Step 3: Generate Xiaohongshu 3:4 Carousel (`output/<slug>/slides.html`)
+Write a self-contained HTML file at `output/<slug>/slides.html` containing **exact 5** `.slide` containers (`width: 1080px; height: 1440px; overflow: hidden;`, safe padding `>= 72px`, body font size `>= 28px`, zero external URLs):
+- `xhs_slide_01` **(Cover — Sparse Layout)**: High-impact emotional/pain-point headline (`<= 14` Chinese chars), subtitle badge, and a clean miniature preview card of the A4 sheet.
+- `xhs_slide_02` **(Pain Point vs. Solution — Comparison Layout)**: 2-column contrast of "Before (混乱/无效努力)" vs. "After (一页纸清晰执行)".
+- `xhs_slide_03` **(Core Framework — Balanced 3–4 Points)**: Numbered breakdown of the core methodology or PDF structure.
+- `xhs_slide_04` **(Detail Zoom-In — Dense Preview)**: Concrete sample checklists, daily trackers, or exercises that encourage zooming in and bookmarking.
+- `xhs_slide_05` **(Summary & CTA — Flow/Checklist)**: 3-step usage guide + compliant save/comment keyword CTA (no external links or QR codes).
 
-*Completion Criterion*: `output/<slug>/slides.html` exists, contains exactly 5 `.slide` containers (`1080px × 1440px`), uses body text `>= 28px` with `>= 72px` safe padding, and references zero external URLs.
+*Completion Criterion*: `output/<slug>/slides.html` exists with exactly 5 `.slide` containers (`1080px × 1440px`), `>= 28px` body text, `>= 72px` padding, and zero external URLs.
 
-### Step 4: Render PDF & 5 Retina PNG Slides
+### Step 4: Generate Xianyu 1:1 Marketplace Cover (`output/<slug>/xianyu.html`)
+Write a self-contained HTML file at `output/<slug>/xianyu.html` with a single `.xianyu-cover` container (`width: 1080px; height: 1080px; overflow: hidden;`, zero external URLs) optimized for Xianyu's square search feed so key text is never cropped:
+- **Top Banner**: High-contrast pill badges (e.g., `高清无水印PDF` · `A4黑白打印友好` · `24H自动秒发`).
+- **Center Hero**: Tilted/layered realistic A4 sheet preview cards showing real content density + bold 2-line utility headline (`<= 16` Chinese chars, font size `>= 64px`).
+- **Bottom Spec Strip**: 3 crisp metric boxes (`总页数: XX页` | `格式: PDF直打` | `发货: 秒发网盘`).
+
+*Completion Criterion*: `output/<slug>/xianyu.html` exists with a `1080px × 1080px` `.xianyu-cover` containing Top Banner, Center Hero (`>= 64px` headline + layered A4 preview), Bottom 3-box Spec Strip, and zero external URLs.
+
+### Step 5: Render All Omnichannel Assets
 Ensure `playwright` is resolvable in the workspace (install via `npm i -D playwright` if missing), then run the bundled renderer (resolve `<skill-dir>` to the directory containing this `SKILL.md`):
 ```bash
 node <skill-dir>/scripts/build.mjs output/<slug>
 ```
 
-The script compiles `product.html` into `product.pdf` and captures all 5 `.slide` elements in `slides.html` into `slide_01.png` through `slide_05.png` at 2x Retina resolution (`2160×2880`).
+The script outputs into `output/<slug>/`:
+- `product.pdf` (A4 print-ready PDF)
+- `xhs_slide_01.png`–`xhs_slide_05.png` (2x Retina `2160×2880`)
+- `xianyu_cover.png` (2x Retina `2160×2160`)
 
-If the script reports any `.page` or `.slide` overflow warning, tighten spacing or rebalance content in `product.html` / `slides.html` and re-run until zero warnings remain. Visually inspect the generated `slide_01.png`–`slide_05.png` to verify typography, margins, and alignment.
+If `build.mjs` reports any `.page`, `.slide`, or `.xianyu-cover` overflow warning, adjust spacing or rebalance content and re-run until zero warnings remain. Visually inspect `xhs_slide_01.png`–`05.png` and `xianyu_cover.png` to verify alignment, readability, and crop safety.
 
-*Completion Criterion*: `product.pdf` and `slide_01.png`–`slide_05.png` exist in `output/<slug>/`, `build.mjs` exits with code `0` and zero overflow warnings, and all 5 PNG slides pass visual inspection.
+*Completion Criterion*: `product.pdf`, `xhs_slide_01.png`–`xhs_slide_05.png`, and `xianyu_cover.png` exist in `output/<slug>/`, `build.mjs` exits with code `0` and zero overflow warnings, and all rendered PNGs pass visual inspection.
 
-### Step 5: Deliver Ready-to-Publish Xiaohongshu Copy
-Present the final delivery package to the user:
-1. Exact file paths for `product.pdf` (for Mianbaoduo / Xiaobaotong upload) and `slide_01.png`–`slide_05.png`.
-2. **3 Viral Xiaohongshu Title Options** (each under 20 Chinese characters, high click-through).
-3. **Complete Post Body Copy**: Pain-point hook, scannable bullet points, 5–7 relevant hashtags, and a compliant comment/DM auto-reply keyword trigger.
+### Step 6: Deliver Dual-Platform Copywriting
+Output two clearly separated, ready-to-paste publishing packages:
+1. **Asset Paths**: Exact file paths for `product.pdf`, `xhs_slide_01.png`–`05.png`, and `xianyu_cover.png` (noting that Xianyu gallery slots 2–5 reuse `xhs_slide_02.png`–`05.png`).
+2. **小红书发布包**:
+   - 3 high-CTR title options (each `<= 20` Chinese chars)
+   - Scannable pain-point post body copy
+   - 5–7 relevant hashtags + compliant comment/DM auto-reply keyword trigger
+3. **闲鱼上架包**:
+   - **搜索关键词标题**: `<= 30` Chinese chars, packed with buyer search terms (e.g., `30天自律打卡计划表A4打印PDF每日复盘清单电子版资料`)
+   - **多规格 SKU 定价表**: Low-price hook tier (e.g., 体验装 ¥2.9) + Core full edition (e.g., 完整版 ¥9.9) + Bundle/annual update tier (e.g., 全套合集 ¥19.9)
+   - **商品详情页正文**: Pain-point summary + detailed page-by-page directory/count + compliant digital-product non-refundable disclaimer (avoiding platform-banned off-site contact words)
+   - **自动发货回复话术**: Instant post-payment delivery message guiding the buyer to download/print the PDF
 
-*Completion Criterion*: All 6 output file paths, 3 title options (each `<= 20` chars), and complete post copy with hashtags and keyword trigger are delivered to the user.
+*Completion Criterion*: All 7 file paths and both complete publishing packs (小红书发布包 + 闲鱼上架包 with all four required sub-blocks) are delivered to the user.

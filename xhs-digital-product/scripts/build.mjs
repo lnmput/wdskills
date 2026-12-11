@@ -16,9 +16,16 @@ if (!rawOutDir) usage();
 const outDir = path.resolve(rawOutDir);
 const productHtml = path.join(outDir, 'product.html');
 const slidesHtml = path.join(outDir, 'slides.html');
+const xianyuHtml = path.join(outDir, 'xianyu.html');
 
-if (!fs.existsSync(productHtml) || !fs.existsSync(slidesHtml)) {
-  console.error(`❌ Missing product.html or slides.html in: ${outDir}`);
+const hasProduct = fs.existsSync(productHtml);
+const hasSlides = fs.existsSync(slidesHtml);
+const hasXianyu = fs.existsSync(xianyuHtml);
+
+if (!hasProduct && !hasSlides && !hasXianyu) {
+  console.error(
+    `❌ Missing product.html, slides.html, and xianyu.html in: ${outDir}`
+  );
   process.exit(1);
 }
 
@@ -75,54 +82,83 @@ async function detectOverflow(page, selector, label) {
 const { chromium } = await loadPlaywright();
 const browser = await launchBrowser(chromium);
 
+const allWarnings = [];
+const summaryParts = [];
+
 try {
-  // 1. 渲染商业级 A4 打印版 PDF
-  const pdfPage = await browser.newPage({
-    viewport: { width: 794, height: 1123 },
-    deviceScaleFactor: 2
-  });
-  await pdfPage.goto(pathToFileURL(productHtml).href, { waitUntil: 'networkidle' });
-  const pdfCheck = await detectOverflow(pdfPage, '.page', 'PDF .page');
-  await pdfPage.pdf({
-    path: path.join(outDir, 'product.pdf'),
-    format: 'A4',
-    printBackground: true,
-    preferCSSPageSize: true,
-    margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' }
-  });
-  await pdfPage.close();
-
-  // 2. 渲染 5 张小红书 1080x1440 (3:4) 爆款组图
-  const slidePage = await browser.newPage({
-    viewport: { width: 1080, height: 1440 },
-    deviceScaleFactor: 2 // 输出 2160x2880 超清视网膜大图，防止小红书压缩模糊
-  });
-  await slidePage.goto(pathToFileURL(slidesHtml).href, { waitUntil: 'networkidle' });
-  const slideCheck = await detectOverflow(slidePage, '.slide', 'Carousel .slide');
-
-  const slides = await slidePage.locator('.slide').all();
-  if (slides.length === 0) {
-    throw new Error('No .slide elements found in slides.html');
-  }
-  for (let i = 0; i < slides.length; i++) {
-    const fileName = `slide_${String(i + 1).padStart(2, '0')}.png`;
-    await slides[i].screenshot({
-      path: path.join(outDir, fileName)
+  // 1. 渲染 A4 打印版商品 PDF
+  if (hasProduct) {
+    const pdfPage = await browser.newPage({
+      viewport: { width: 794, height: 1123 },
+      deviceScaleFactor: 2
     });
+    await pdfPage.goto(pathToFileURL(productHtml).href, { waitUntil: 'networkidle' });
+    const pdfCheck = await detectOverflow(pdfPage, '.page', 'PDF .page');
+    allWarnings.push(...pdfCheck.warnings);
+    await pdfPage.pdf({
+      path: path.join(outDir, 'product.pdf'),
+      format: 'A4',
+      printBackground: true,
+      preferCSSPageSize: true,
+      margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' }
+    });
+    await pdfPage.close();
+    summaryParts.push(`product.pdf (${pdfCheck.count} 页)`);
   }
-  await slidePage.close();
 
-  const allWarnings = [...pdfCheck.warnings, ...slideCheck.warnings];
-  if (slides.length !== 5) {
-    allWarnings.push(`Expected 5 .slide elements in slides.html, found ${slides.length}`);
+  // 2. 渲染小红书 5 张 3:4 (1080x1440) 组图
+  if (hasSlides) {
+    const slidePage = await browser.newPage({
+      viewport: { width: 1080, height: 1440 },
+      deviceScaleFactor: 2 // 输出 2160x2880 超清视网膜大图
+    });
+    await slidePage.goto(pathToFileURL(slidesHtml).href, { waitUntil: 'networkidle' });
+    const slideCheck = await detectOverflow(slidePage, '.slide', 'Carousel .slide');
+    allWarnings.push(...slideCheck.warnings);
+
+    const slides = await slidePage.locator('.slide').all();
+    if (slides.length === 0) {
+      throw new Error('No .slide elements found in slides.html');
+    }
+    if (slides.length !== 5) {
+      allWarnings.push(`Expected 5 .slide elements in slides.html, found ${slides.length}`);
+    }
+    for (let i = 0; i < slides.length; i++) {
+      const fileName = `xhs_slide_${String(i + 1).padStart(2, '0')}.png`;
+      await slides[i].screenshot({
+        path: path.join(outDir, fileName)
+      });
+    }
+    await slidePage.close();
+    summaryParts.push(`${slides.length} 张小红书 3:4 组图 (xhs_slide_01–${String(slides.length).padStart(2, '0')}.png)`);
   }
+
+  // 3. 渲染闲鱼 1:1 (1080x1080) 电商大字主图
+  if (hasXianyu) {
+    const xyPage = await browser.newPage({
+      viewport: { width: 1080, height: 1080 },
+      deviceScaleFactor: 2 // 输出 2160x2160 超清方图
+    });
+    await xyPage.goto(pathToFileURL(xianyuHtml).href, { waitUntil: 'networkidle' });
+    const xyCheck = await detectOverflow(xyPage, '.xianyu-cover', 'Xianyu .xianyu-cover');
+    allWarnings.push(...xyCheck.warnings);
+
+    const cover = xyPage.locator('.xianyu-cover').first();
+    if ((await cover.count()) === 0) {
+      throw new Error('No .xianyu-cover element found in xianyu.html');
+    }
+    await cover.screenshot({
+      path: path.join(outDir, 'xianyu_cover.png')
+    });
+    await xyPage.close();
+    summaryParts.push('xianyu_cover.png (1:1 主图)');
+  }
+
   for (const w of allWarnings) {
     console.warn(`⚠️  ${w}`);
   }
 
-  console.log(
-    `✅ 成功生成：product.pdf (${pdfCheck.count} 页) 及 ${slides.length} 张小红书 3:4 组图 -> ${outDir}`
-  );
+  console.log(`✅ 全渠道资产生成完毕：${summaryParts.join(' + ')} -> ${outDir}`);
 } finally {
   await browser.close();
 }
