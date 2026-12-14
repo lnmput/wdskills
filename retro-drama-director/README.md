@@ -20,8 +20,9 @@ retro-drama-director/
 ├── SKILL.md                                # 核心两阶段 Skill 工作流定义
 ├── README.md                               # 本说明文档
 ├── scripts/
-│   ├── generate_audio.py                   # Seed Audio 1.5 官方 API 客户端（生成音频 + 自动导出 SRT）
-│   └── render_video.py                     # 内置一键合成脚本（Ken Burns/I2V + 封面罩 + 适老化字幕 + QA抽帧）
+│   ├── generate_audio.py                   # Seed Audio 1.5 官方 API 客户端（语速体检 + 生成音频 + 导出 SRT）
+│   ├── generate_images.py                  # Doubao-Seedream-5.5 / 5.0-flash 备用生图客户端（默认优先 Nano Banana）
+│   └── render_video.py                     # 内置一键合成脚本（22%推拉/18%平移运镜 + 纯黑锁色 + 剪映 subtitles.srt）
 ├── references/
 │   ├── seed-audio-syntax.md                # Seed Audio 1.5 年代广播剧语法、音色库与拟音库
 │   └── visual-and-packaging.md             # 黑白纪实画风词缀、防畸变 I2V、适老化包装与 project.json 规范

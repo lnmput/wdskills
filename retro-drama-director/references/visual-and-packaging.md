@@ -8,14 +8,14 @@
 
 所有分镜必须严格复用同一套 **1960–1980 年代中国黑白银盐纪实档案摄影** 风格，确保切镜零跳戏、信息流自带“尘封真实纪录片”停顿效应。
 
-### 默认锁定前缀（9:16 竖屏 · 微信视频号专用）
+### 默认锁定前缀（9:16 竖屏 · 1970–1980s 中国真实年代老照片质感）
 ```text
-1970s Chinese documentary photography, black and white archival silver gelatin film print, Leica M3 35mm lens, authentic film grain, natural weathered skin texture, candid unposed photojournalism moment, realistic period Chinese clothing (faded Mao suit, worn blue cotton padded jacket, liberation shoes), dramatic natural window or overcast lighting, rich midtones and deep shadows, 9:16 vertical composition with 15%-20% framing margin around subjects
+authentic 1970s Chinese archival photograph taken on a vintage Seagull 4A film camera and Shanghai GP3 monochrome film, slightly soft vintage optical focus, heavy organic silver halide film grain, slightly faded matte silver gelatin print with lifted greyish blacks and muted highlights, subtle aged photo paper texture with tiny dust specks and gentle corner vignetting, flat unpolished natural overcast daylight, ordinary rustic Chinese people (unpolished real faces, not movie actors), candid unposed newspaper archive documentary shot, realistic worn period Chinese clothing (faded cotton padded jacket, patched blue work uniform, liberation shoes), 9:16 vertical composition with 15%-20% framing margin around subjects
 ```
 
 ### 默认负向约束后缀（若工具支持 `--no` / Negative Prompt）
 ```text
---ar 9:16 --no color, sepia, illustration, ink wash, watercolor, painting, anime, 3D render, glossy skin, modern objects, smartphones, posed smiling at camera, studio ring light, text, watermark
+--ar 9:16 --no color, sepia, modern digital sharpness, 8k HDR, cinematic movie lighting, rim light, handsome actor face, glossy skin, studio lighting, illustration, ink wash, watercolor, painting, anime, 3D render, modern objects, smartphones, posed smiling at camera, text, watermark
 ```
 
 > **时代微调说明**：
@@ -65,16 +65,18 @@
 
 ---
 
-## 4. 剪映 / CapCut Ken Burns 兜底运镜（零 I2V 成本方案）
+## 4. 电影感 Ken Burns 动态运镜规范（默认启用，杜绝静态感）
 
-如果用户想省去图生视频抽卡成本，直接用静态黑白老照片在剪映里出片，按以下规范为每张图打首尾 2 个关键帧（幅度严格锁死 `10%–12%`，越慢越有纪录片质感）：
+为避免静态老照片显得呆板，[`scripts/render_video.py`](../scripts/render_video.py) 内置 `2×` 超采样丝滑运镜，**相邻镜头必须交替使用不同方向**（例如 `zoom_in` → `pan_right` → `zoom_out` → `pan_left` → `zoom_in`），确保每一镜都有清晰可见的纪录片推拉摇移质感：
 
-| 场景情绪 | 剪映关键帧建议 |
-|----------|----------------|
-| 定场环境 / 情绪压迫 / 高潮聚焦 | **缓慢推进**：缩放 `100% → 112%`（聚焦人物眼神或关键物证） |
-| 交代群体冲突 / 大院礼堂全景 | **极慢水平平移**：缩放 `108%`，位置从左缓慢平移至右（幅度约 5%–8%） |
-| 尘埃落定 / 余韵收尾 | **缓慢拉远**：缩放 `112% → 100%`，从主角拉出广阔时代背景 |
-| 镜间转场 | 统一使用 **`0.5s` 叠化（叠黑/交叉溶解）**，高潮突然切镜处可用硬切配合音效 |
+| 运镜参数 | 视觉效果与幅度 | 适用场景 |
+|----------|----------------|----------|
+| `zoom_in` | **由远及近缓推**：`100% → 122%` | 开场定场、情绪逼近、高潮聚焦人物神情或物证 |
+| `zoom_out` | **由近及远缓拉**：`122% → 100%` | 揭晓全景环境、情绪释怀、余韵收尾 |
+| `pan_right` | **向左到右平滑横移**：`118%` 放大，`18%` 水平行程 | 扫过人物对峙、粮仓/车间/礼堂群体画面 |
+| `pan_left` | **向右到左平滑横移**：`118%` 放大，`18%` 水平行程 | 与前一镜反向交替，打破单调感 |
+| `tilt_up` / `tilt_down` | **缓慢上摇 / 下摇**：`118%` 放大，`18%` 垂直行程 | 仰视人物尊严感或俯视时代荒凉环境 |
+| 镜间转场 | 默认 `0.5s` 叠化（`fade`），高潮爆发节点用硬切（`cut`）配合音效 | |
 
 ---
 

@@ -350,6 +350,8 @@ def render_shot_clip(
     height: int,
     fps: int,
     out_mp4: Path,
+    monochrome: bool = True,
+    vintage_film: bool = True,
 ) -> None:
     """Render a single shot (static image with Ken Burns OR I2V video clip) to standardized MP4."""
     src = Path(shot["file"]).expanduser().resolve()
@@ -359,12 +361,23 @@ def render_shot_clip(
     ext = src.suffix.lower()
     is_video = ext in {".mp4", ".mov", ".mkv", ".webm"}
     motion = shot.get("motion", "zoom_in")
+    mono_filter = ",hue=s=0" if monochrome else ""
+    # Authentic 1970s archival film pass: soften modern digital sharpness, lift matte blacks,
+    # add subtle animated 35mm silver halide grain and vintage lens corner vignetting.
+    vintage_post = (
+        ",unsharp=3:3:-0.35:3:3:0.0"
+        ",curves=m='0/0.07 0.25/0.24 0.75/0.77 1/0.92'"
+        ",noise=alls=10:allf=t+u"
+        ",vignette=PI/5"
+        if vintage_film
+        else ""
+    )
 
     if is_video:
         # Loop gently if I2V clip is shorter than target duration, trim if longer, standardize 9:16
         vf = (
             f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},fps={fps},format=yuv420p"
+            f"crop={width}:{height}{mono_filter}{vintage_post},fps={fps},format=yuv420p"
         )
         cmd = [
             "ffmpeg",
@@ -391,43 +404,54 @@ def render_shot_clip(
         run_cmd(cmd, f"Standardize video shot {src.name}")
         return
 
-    # Static image -> upscale 1.5x first for smooth subpixel Ken Burns zoompan
+    # Static image -> upscale 2x first for silky-smooth subpixel Ken Burns zoompan
     frames = max(1, int(round(duration * fps)))
-    up_w = int(width * 1.5)
-    up_h = int(height * 1.5)
+    up_w = int(width * 2)
+    up_h = int(height * 2)
 
     if motion == "zoom_out":
-        z_expr = f"max(1.0,1.12-0.12*on/{frames})"
+        # 由近及远：122% -> 100%
+        z_expr = f"max(1.0,1.22-0.22*on/{frames})"
         x_expr = "iw/2-(iw/zoom/2)"
         y_expr = "ih/2-(ih/zoom/2)"
     elif motion == "pan_right":
-        z_expr = "1.10"
+        # 向右缓慢平移（18% 行程）
+        z_expr = "1.18"
         x_expr = f"(iw-iw/zoom)*on/{frames}"
         y_expr = "ih/2-(ih/zoom/2)"
     elif motion == "pan_left":
-        z_expr = "1.10"
+        # 向左缓慢平移（18% 行程）
+        z_expr = "1.18"
         x_expr = f"(iw-iw/zoom)*(1-on/{frames})"
         y_expr = "ih/2-(ih/zoom/2)"
+    elif motion == "tilt_up":
+        # 由下往上缓慢摇镜
+        z_expr = "1.18"
+        x_expr = "iw/2-(iw/zoom/2)"
+        y_expr = f"(ih-ih/zoom)*(1-on/{frames})"
+    elif motion == "tilt_down":
+        # 由上往下缓慢摇镜
+        z_expr = "1.18"
+        x_expr = "iw/2-(iw/zoom/2)"
+        y_expr = f"(ih-ih/zoom)*on/{frames}"
     elif motion == "none":
         z_expr = "1.0"
         x_expr = "iw/2-(iw/zoom/2)"
         y_expr = "ih/2-(ih/zoom/2)"
-    else:  # default zoom_in (100% -> 112%)
-        z_expr = f"min(1.12,1.0+0.12*on/{frames})"
+    else:  # default zoom_in (由远及近：100% -> 122%)
+        z_expr = f"min(1.22,1.0+0.22*on/{frames})"
         x_expr = "iw/2-(iw/zoom/2)"
         y_expr = "ih/2-(ih/zoom/2)"
 
     vf = (
         f"scale={up_w}:{up_h}:force_original_aspect_ratio=increase,"
-        f"crop={up_w}:{up_h},"
-        f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':d={frames}:s={width}x{height}:fps={fps},"
-        f"format=yuv420p"
+        f"crop={up_w}:{up_h}{mono_filter},"
+        f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':d={frames}:s={width}x{height}:fps={fps}"
+        f"{vintage_post},format=yuv420p"
     )
     cmd = [
         "ffmpeg",
         "-y",
-        "-loop",
-        "1",
         "-i",
         str(src),
         "-t",
@@ -693,6 +717,8 @@ def main() -> None:
 
     burn_subtitles = bool(args.burn_subtitles or cfg.get("burn_subtitles", False))
     burn_cover = bool(args.burn_cover or cfg.get("burn_cover", False))
+    monochrome = bool(cfg.get("monochrome", True))
+    vintage_film = bool(cfg.get("vintage_film", True))
 
     # Always export clean Jianying-ready subtitles.srt alongside final video
     out_srt = out_mp4.parent / "subtitles.srt"
@@ -716,7 +742,10 @@ def main() -> None:
             s_copy["file"] = str(p)
             clip_path = work_dir / f"shot_{idx+1:02d}.mp4"
             print(f"[render] Shot {idx+1}/{len(shots)} ({dur:.2f}s, {s_copy.get('motion', 'zoom_in')})...")
-            render_shot_clip(s_copy, dur, width, height, fps, clip_path)
+            render_shot_clip(
+                s_copy, dur, width, height, fps, clip_path,
+                monochrome=monochrome, vintage_film=vintage_film,
+            )
             shot_clips.append(clip_path)
 
         stitched_mp4 = work_dir / "stitched.mp4"
