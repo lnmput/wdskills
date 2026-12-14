@@ -100,13 +100,32 @@ def main() -> None:
     parser.add_argument("audio", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--fps", type=int, choices=(24, 30), default=24)
+    parser.add_argument("--studio", action="store_true", help="使用完整原画与分层渲染")
+    parser.add_argument("--sheet", action="store_true", help="仅输出起中止拼版，输出路径改用 .jpg")
+    parser.add_argument("--preview", action="store_true", help="生成 360×640 审片版")
+    parser.add_argument("--srt", type=Path)
+    parser.add_argument("--font", type=Path)
+    parser.add_argument("--mix", type=Path, help="附加音轨 JSON")
     args = parser.parse_args()
-    if args.output.exists() or args.output.suffix.lower() != ".mp4":
-        parser.error("请指定一个新的 .mp4 输出路径。")
+    suffix = ".jpg" if args.sheet else ".mp4"
+    if args.output.exists() or args.output.suffix.lower() != suffix:
+        parser.error(f"请指定一个新的 {suffix} 输出路径。")
     try:
-        plan = plan_shots(args.shots, duration(args.audio), args.fps)
+        seconds = duration(args.audio)
+        data = json.loads(args.shots.read_text(encoding="utf-8"))
+        if not isinstance(data, list) or not data or not all(isinstance(s, dict) for s in data):
+            raise ValueError("镜头表应为非空对象数组。")
+        if args.studio or args.sheet or args.preview or args.srt or args.mix or any(
+                s.keys() & {"camera", "layers", "transition", "effects"} for s in data):
+            try:
+                from studio import produce
+            except ModuleNotFoundError as error:
+                parser.error(f"{error} 高级渲染请安装 Pillow >= 10.1。")
+            produce(args, data, seconds, camera)
+            return
+        plan = plan_shots(args.shots, seconds, args.fps)
         render(plan, args.audio, args.output, args.fps)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
     print(args.output)
 
