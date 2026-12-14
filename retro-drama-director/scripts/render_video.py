@@ -362,13 +362,16 @@ def render_shot_clip(
     is_video = ext in {".mp4", ".mov", ".mkv", ".webm"}
     motion = shot.get("motion", "zoom_in")
     mono_filter = ",hue=s=0" if monochrome else ""
-    # Authentic 1970s archival film pass: soften modern digital sharpness, lift matte blacks,
-    # add subtle animated 35mm silver halide grain and vintage lens corner vignetting.
+    # Authentic 1970s archival film print pass:
+    # 1) vintage optical resolution softness (downscale -> upscale like scanned 1970s 35mm print)
+    # 2) faded matte silver-gelatin paper curve (lifted grey blacks, muted highlights)
+    # 3) heavy organic animated 35mm film grain + classic old-lens vignette
     vintage_post = (
-        ",unsharp=3:3:-0.35:3:3:0.0"
-        ",curves=m='0/0.07 0.25/0.24 0.75/0.77 1/0.92'"
-        ",noise=alls=10:allf=t+u"
-        ",vignette=PI/5"
+        f",scale={int(width * 0.58)}:-2:flags=bilinear"
+        f",scale={width}:{height}:flags=bicubic"
+        ",curves=m='0/0.11 0.30/0.29 0.70/0.71 1/0.86'"
+        ",noise=alls=22:allf=t+u"
+        ",vignette=PI/4"
         if vintage_film
         else ""
     )

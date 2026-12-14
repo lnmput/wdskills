@@ -8,9 +8,9 @@
 
 所有分镜必须严格复用同一套 **1960–1980 年代中国黑白银盐纪实档案摄影** 风格，确保切镜零跳戏、信息流自带“尘封真实纪录片”停顿效应。
 
-### 默认锁定前缀（9:16 竖屏 · 1970–1980s 中国真实年代老照片质感）
+### 默认锁定前缀（9:16 竖屏 · 1970–1980s 县档案馆扫描老照片质感，彻底去现代精致感）
 ```text
-authentic 1970s Chinese archival photograph taken on a vintage Seagull 4A film camera and Shanghai GP3 monochrome film, slightly soft vintage optical focus, heavy organic silver halide film grain, slightly faded matte silver gelatin print with lifted greyish blacks and muted highlights, subtle aged photo paper texture with tiny dust specks and gentle corner vignetting, flat unpolished natural overcast daylight, ordinary rustic Chinese people (unpolished real faces, not movie actors), candid unposed newspaper archive documentary shot, realistic worn period Chinese clothing (faded cotton padded jacket, patched blue work uniform, liberation shoes), 9:16 vertical composition with 15%-20% framing margin around subjects
+A genuinely old worn 1975 Chinese county archive black-and-white photograph scan, taken on an old cheap Seagull 4A camera with low-res vintage optics and Shanghai GP3 film, visibly aged faded silver gelatin print paper with scattered tiny dust specks, faint vertical scratches, uneven darkroom exposure, heavy rough film grain, slightly out-of-focus soft edges, flat dull overcast natural light (NO cinematic lighting, NO rim light, NO movie still look, NO dramatic shadows), candid unposed awkward documentary snapshot of ordinary plain-looking weathered rural Chinese people in baggy rumpled worn period clothing, unglamorous raw 1970s historical newspaper photojournalism, strictly monochrome black and white, 9:16 vertical composition with 15%-20% framing margin around subjects
 ```
 
 ### 默认负向约束后缀（若工具支持 `--no` / Negative Prompt）
