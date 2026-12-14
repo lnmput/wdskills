@@ -69,17 +69,20 @@ If `build.mjs` reports any `.page`, `.slide`, or `.xianyu-cover` overflow warnin
 
 *Completion Criterion*: `product.pdf`, `xhs_slide_01.png`–`xhs_slide_05.png`, and `xianyu_cover.png` exist in `output/<slug>/`, `build.mjs` exits with code `0` and zero overflow warnings, and all rendered PNGs pass visual inspection.
 
-### Step 6: Deliver Dual-Platform Copywriting
-Output two clearly separated, ready-to-paste publishing packages:
-1. **Asset Paths**: Exact file paths for `product.pdf`, `xhs_slide_01.png`–`05.png`, and `xianyu_cover.png` (noting that Xianyu gallery slots 2–5 reuse `xhs_slide_02.png`–`05.png`).
-2. **小红书发布包**:
-   - 3 high-CTR title options (each `<= 20` Chinese chars)
-   - Scannable pain-point post body copy
-   - 5–7 relevant hashtags + compliant comment/DM auto-reply keyword trigger
-3. **闲鱼上架包**:
-   - **搜索关键词标题**: `<= 30` Chinese chars, packed with buyer search terms (e.g., `30天自律打卡计划表A4打印PDF每日复盘清单电子版资料`)
-   - **多规格 SKU 定价表**: Low-price hook tier (e.g., 体验装 ¥2.9) + Core full edition (e.g., 完整版 ¥9.9) + Bundle/annual update tier (e.g., 全套合集 ¥19.9)
-   - **商品详情页正文**: Pain-point summary + detailed page-by-page directory/count + compliant digital-product non-refundable disclaimer (avoiding platform-banned off-site contact words)
-   - **自动发货回复话术**: Instant post-payment delivery message guiding the buyer to download/print the PDF
+### Step 6: Deliver Dual-Platform Copywriting (Zero-Markdown Plain Text)
+Read [`references/copy-templates.md`](references/copy-templates.md) before writing copy. Neither Xiaohongshu nor Xianyu renders Markdown — **never** use `#`, `**`, `*`, `` ` ``, `---`, `>`, or `- ` inside any pasteable copy block (even inside `post_copy.md`):
+- **小红书 (`post_copy.md`)**: Pure plain text **+ Emoji** (`📌`, `✅`, `1️⃣`–`6️⃣`, `🖨️`, `👇`) for visual hierarchy; **zero Markdown**.
+- **闲鱼 (`xianyu_listing.txt`)**: Pure plain text **+ zero Emoji**; use only clean Chinese/ASCII anchors (`【...】`, `1.` `2.` `3.`, `·`) and short mobile-friendly lines (`<= 25` Chinese chars per bullet).
 
-*Completion Criterion*: All 7 file paths and both complete publishing packs (小红书发布包 + 闲鱼上架包 with all four required sub-blocks) are delivered to the user.
+Save and present two clearly separated, ready-to-paste publishing packages:
+1. **Asset Paths**: Exact file paths for `product.pdf`, `xhs_slide_01.png`–`05.png`, and `xianyu_cover.png` (noting that Xianyu gallery slots 2–5 reuse `xhs_slide_02.png`–`05.png`).
+2. **小红书发布包 (`output/<slug>/post_copy.md`)**:
+   - 3 high-CTR title options (each `<= 20` Chinese chars)
+   - **240–360 Chinese chars** zero-Markdown plain-text post body with light Emoji hierarchy (2–3 line pain-point hook + 4–5 scannable highlights `<= 32` chars each + 2-line print experience + 5–7 hashtags + compliant comment/DM keyword trigger)
+3. **闲鱼上架包 (`output/<slug>/xianyu_listing.txt`)**: Save as `.txt` pure plain text with **zero Markdown and zero Emoji**, containing 4 copy-ready sections:
+   - **搜索关键词标题**: `<= 30` Chinese chars, packed with buyer search terms
+   - **商品详情页正文**: **180–280 Chinese chars max** (1-line positioning + `【核心亮点】` 3 numbered `1.`–`3.` lines + `【资料包含】` 3 `·` spec lines + `【发货与说明】` 3 `·` lines including compliant non-refundable disclaimer; zero Markdown, zero Emoji, zero walls of text)
+   - **多规格 SKU 定价建议**: Low-price hook (2.9元) + Core full edition (9.9元) + Bundle/annual update (19.9元)
+   - **自动发货回复话术**: Concise post-payment download & A4 print guide
+
+*Completion Criterion*: `post_copy.md` and `xianyu_listing.txt` exist in `output/<slug>/`, both files are verified to contain zero Markdown syntax (`**`, `###`, `` ` ``, `---`, `- `) in pasteable copy, `xianyu_listing.txt` contains zero emojis, the Xianyu body is `180–280` Chinese characters with `<= 25`-char bullets, and all 7 asset paths + both publishing packs are delivered to the user.
