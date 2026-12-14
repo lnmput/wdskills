@@ -127,7 +127,10 @@ def plan(data, base, seconds, fps, camera):
                 shot.get("transition_seconds", .4), 0, count/fps)*fps)
             if transition != "cut" and (fade < 2 or (i == 1 and transition == "dissolve")):
                 raise ValueError("转场至少两帧，首镜不能叠化")
-            yield dict(image=image, keys=keys, start=previous, count=count, pixels=pixels,
+            captions = shot.get("captions", True)
+            if not isinstance(captions, bool):
+                raise ValueError("captions 必须是 true 或 false")
+            yield dict(image=image, captions=captions, keys=keys, start=previous, count=count, pixels=pixels,
                        layers=layers, effects=effects, transition=transition, fade=fade)
             previous = stop
         except (OSError, ValueError, TypeError, KeyError, OverflowError) as err:
@@ -224,7 +227,8 @@ def sheet(args, shots):
         x, y = i%cols*456+6, i//cols*312+8
         for k, j in enumerate((0, s["count"]//2, s["count"]-1)):
             im = paint(s, j, (144, 256), args.fps)
-            caption(im, (s["start"]+j)/args.fps)
+            if s["captions"]:
+                caption(im, (s["start"]+j)/args.fps)
             board.paste(im, (x+k*150, y))
         label = f'#{i+1:02}    {s["start"]/args.fps:.2f}s    +{s["count"]/args.fps:.2f}s    {s["pixels"]}px'
         pen.text((x, y+268), label, font=font,
@@ -286,7 +290,8 @@ def produce(args, data, seconds, camera):
                         frame = Image.blend(previous, frame, (j+1)/s["fade"])
                     if j == s["count"]-1:
                         previous = frame.copy()
-                    caption(frame, (s["start"]+j)/args.fps)
+                    if s["captions"]:
+                        caption(frame, (s["start"]+j)/args.fps)
                     proc.stdin.write(frame.tobytes())
                 print(f"已渲染 {i}/{len(shots)}", flush=True)
             proc.stdin.close()
