@@ -60,35 +60,42 @@ Save Xianyu copy as a **`.txt` file** (not `.md`) so users can copy directly int
 
 ## 2. Xiaohongshu Post Copy (`output/<slug>/post_copy.md`)
 
-**Platform rules**:
+**Platform & Anti-Throttle Rules (CRITICAL)**:
 - **Zero Markdown**: Xiaohongshu does NOT render Markdown. Even though the filename ends in `.md`, the entire file MUST be **100% pure plain text** — **never** write `**加粗**`, `### 标题`, `- 列表`, `` `代码` ``, or `---`.
-- **Emoji allowed**: Use light Emoji anchors (`📌`, `✅`, `1️⃣`–`3️⃣`, `🖨️`, `👇`).
-- **Sweet-spot length (240–360 Chinese chars)**: Enough hook + concrete value to earn saves/bookmarks, without turning into a 500-char page-by-page manual. Use **4–5 scannable bullets** (`<= 32` Chinese chars each).
+- **Zero Inducement / Lead-Gen Triggers in Post Body**: Xiaohongshu aggressively throttles accounts (especially new or low-traffic accounts) to `< 50` views if the post body contains `点赞+收藏`, `防走丢`, `评论区扣【xx】`, `扣1领`, `获取方式`, or `高清PDF领取`. **NEVER** put these inside the pasteable post body.
+- **Authentic First-Person Voice**: Write like a real person sharing a paper method they personally use (avoid clickbait course-ad phrasing like `1小时抵8小时`). End with a genuine open-ended question to spark organic comments.
+- **Emoji allowed**: Use light Emoji anchors (`📌`, `1️⃣`–`4️⃣`, `🖨️`, `👇`).
+- **Sweet-spot length (240–360 Chinese chars)**: Enough hook + concrete value to earn organic saves, using **4 scannable bullets** (`<= 32` Chinese chars each).
 
 ### Wrong vs. Right (Xiaohongshu)
-- WRONG: `📌 **这套 6 页 A4 包含什么？**` / `- **P1 封面与启动契约**: ...` (raw Markdown or 500+ char wall of text)
-- RIGHT: `📌 6 页 A4 怎么帮你把注意力夺回来？` / `1️⃣ 物理降噪清单：用三米法则、卧室无充制造物理摩擦`
+- WRONG: `觉得有用的姐妹记得点赞❤️+收藏⭐防走丢，想要6页高清PDF评论区扣【自律】获取！` (triggers marketing/inducement throttle)
+- RIGHT: `拿家里随便一张 A4 纸照着图 4 画一条时间轴就能开始！你平时一天里哪个时段最容易分心？评论区聊聊～` (authentic, sparks real comments)
 
 ### Exact Template (`post_copy.md`)
 
 ```text
-=== 备选标题（各 <= 20字） ===
-1. <标题1>
-2. <标题2>
-3. <标题3>
+=== 备选标题（均 <= 20字，第一人称活人高点击风，直接复制） ===
+1. <第一人称痛点/反差标题1>
+2. <第一人称痛点/反差标题2>
+3. <第一人称痛点/反差标题3>
 
-=== 笔记正文（240-360字，纯文本 + Emoji，零Markdown，直接复制粘贴） ===
-<2-3句痛点场景+情绪共鸣，50-80字>
+=== 小红书笔记正文（240-360字，纯文本 + Emoji，零Markdown，零诱导词，直接复制粘贴） ===
+<2-3句真实第一人称痛点场景+情绪共鸣，50-80字>
 
-📌 <1句产品定位，<= 35字>
-1️⃣ <核心亮点1，<= 32字>
-2️⃣ <核心亮点2，<= 32字>
-3️⃣ <核心亮点3，<= 32字>
-4️⃣ <核心亮点4，<= 32字>
+📌 <1句亲测有效的核心方法引入，<= 35字>
+1️⃣ <核心实操亮点1，<= 32字>
+2️⃣ <核心实操亮点2，<= 32字>
+3️⃣ <核心实操亮点3，<= 32字>
+4️⃣ <核心实操亮点4，<= 32字>
 
-🖨️ <2句纸质打印与使用体验，40-60字>
+🖨️ <2句纸质打印/手写体验，为什么比手机App管用，40-60字>
 
-👇 <1句温和引导收藏/评论口令，不留外链和二维码>
+<1句低门槛行动鼓励 + 开放式互动提问，零诱导词、零PDF口令>
 
-#标签1 #标签2 #标签3 #标签4 #标签5
+#标签1 #标签2 #标签3 #标签4 #标签5 #标签6
+
+=== 运营配合建议（不要复制进正文） ===
+1. 发布时间：<结合赛道给出黄金发布时段，如晚 21:30-22:30 或早 07:45-08:30>
+2. 实拍加分项：<建议打印核心页手写实拍替换图1/图2提升活人感>
+3. 评论区自然承接：<当读者主动问“求电子版/求模板”时的温和自然回复话术>
 ```

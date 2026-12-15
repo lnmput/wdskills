@@ -15,8 +15,8 @@ End-to-end production pipeline that turns a topic or a day from a content plan i
 ### Step 1: Identify Track, Visual Themes & Output Slug
 Classify the request into one track and choose a URL-safe output directory (`output/<slug>/`):
 - **Track A (效率自律 / 超级个体 / 名著拆解)**:
-  - **Xiaohongshu Theme**: Swiss International / Editorial Minimalist (`#FAFAF8` warm paper, `#111111` ink, single accent `#2563EB` cobalt blue or `#D97706` safety amber, `1px` hairline borders).
-  - **Xianyu Cover Theme**: High-contrast e-commerce utility badge (bold `#2563EB` or `#111111` top banner, bright `#FACC15` yellow tag pills, crisp A4 sheet mockup).
+  - **Xiaohongshu Theme (De-commercialized Authentic Sharing)**: Warm Desk Editorial (`#F7F5F0` warm dot-grid paper, `#141413` ink, `#2563EB` cobalt blue accent + `#FDE047` highlighter marker, realistic tilted paper preview with checked items). Strictly avoid cold PPT/ad templates.
+  - **Xianyu Cover Theme (High-Contrast E-Commerce Utility)**: Bold `#111111` or `#2563EB` top banner, bright `#FACC15` yellow tag pills, crisp layered A4 sheet mockup.
 - **Track B (小学一页纸启蒙 / 科学鸡娃)**:
   - **Xiaohongshu Theme**: Study-Notes / Warm Educational Grid (`#FFFDF7` cream paper, rounded cards, Pinyin/four-line grids or inline SVG geometry diagrams, warm accent `#059669` forest green or `#EA580C` coral orange).
   - **Xianyu Cover Theme**: High-contrast sunshine yellow `#FBBF24` & emerald green `#059669` badge layout emphasizing `A4打印直出 / 含分离答案页 / 拍下秒发`.
@@ -37,14 +37,20 @@ Write a single self-contained HTML file at `output/<slug>/product.html` designed
 *Completion Criterion*: `output/<slug>/product.html` exists, wraps every sheet in `.page`, references zero external URLs, and includes all three required sections.
 
 ### Step 3: Generate Xiaohongshu 3:4 Carousel (`output/<slug>/slides.html`)
-Write a self-contained HTML file at `output/<slug>/slides.html` containing **exact 5** `.slide` containers (`width: 1080px; height: 1440px; overflow: hidden;`, safe padding `>= 72px`, body font size `>= 28px`, zero external URLs):
-- `xhs_slide_01` **(Cover — Sparse Layout)**: High-impact emotional/pain-point headline (`<= 14` Chinese chars), subtitle badge, and a clean miniature preview card of the A4 sheet.
-- `xhs_slide_02` **(Pain Point vs. Solution — Comparison Layout)**: 2-column contrast of "Before (混乱/无效努力)" vs. "After (一页纸清晰执行)".
-- `xhs_slide_03` **(Core Framework — Balanced 3–4 Points)**: Numbered breakdown of the core methodology or PDF structure.
-- `xhs_slide_04` **(Detail Zoom-In — Dense Preview)**: Concrete sample checklists, daily trackers, or exercises that encourage zooming in and bookmarking.
-- `xhs_slide_05` **(Summary & CTA — Flow/Checklist)**: 3-step usage guide + compliant save/comment keyword CTA (no external links or QR codes).
+Write a self-contained HTML file at `output/<slug>/slides.html` containing **exact 5** `.slide` containers (`width: 1080px; height: 1440px; overflow: hidden;`, safe padding `>= 72px`, body font size `>= 28px`, zero external URLs).
 
-*Completion Criterion*: `output/<slug>/slides.html` exists with exactly 5 `.slide` containers (`1080px × 1440px`), `>= 28px` body text, `>= 72px` padding, and zero external URLs.
+**Anti-Throttle & De-commercialization Rules (CRITICAL for Xiaohongshu)**:
+- **NEVER** include internal matrix labels (`TRACK A`, `TRACK B`, `01 / 05` slide counters) or hard-sell OCR triggers (`全套X页高清A4 PDF`, `直接打印`, `免费领`, `评论区扣xx`) on any Xiaohongshu slide. Keep e-commerce selling badges strictly inside `xianyu.html`.
+- Design slides to feel like an **authentic human sharing a real paper method they personally use**, not a template vendor selling files.
+
+Slide structure:
+- `xhs_slide_01` **(High-CTR Authentic Cover — Sparse Layout)**: Oversized emotional/pain-point headline (`<= 14` Chinese chars, `>= 80px` font size with highlighter accent so it reads in 0.5s in mobile 2-column feeds), conversational kicker pill, and a realistic tilted paper preview card showing real highlighted blocks, checked-off items, and handwritten-feel notes.
+- `xhs_slide_02` **(Pain Point vs. Solution — Comparison Layout)**: 2-column contrast of "Before (混乱/假性勤奋)" vs. "After (一页纸清晰执行)".
+- `xhs_slide_03` **(Core Method — Balanced 3 Steps)**: Zero-barrier 3-step actionable breakdown anyone can draw on a blank A4 sheet today.
+- `xhs_slide_04` **(Real Walkthrough / Detail Zoom-In — Dense Save-Worthy Preview)**: Concrete filled-out example or worksheet excerpt that encourages zooming in and bookmarking.
+- `xhs_slide_05` **(Pitfalls & Natural Ending — Checklist + Open Question)**: 3 common beginner pitfalls + a warm, zero-inducement closing inviting readers to try it on plain A4 paper and answer an open-ended discussion question in the comments (NO "like/save", NO "comment keyword to get PDF", NO external links or QR codes).
+
+*Completion Criterion*: `output/<slug>/slides.html` exists with exactly 5 `.slide` containers (`1080px × 1440px`), `>= 28px` body text, `>= 72px` padding, zero external URLs, and zero matrix/ad/inducement labels.
 
 ### Step 4: Generate Xianyu 1:1 Marketplace Cover (`output/<slug>/xianyu.html`)
 Write a self-contained HTML file at `output/<slug>/xianyu.html` with a single `.xianyu-cover` container (`width: 1080px; height: 1080px; overflow: hidden;`, zero external URLs) optimized for Xianyu's square search feed so key text is never cropped:
@@ -77,8 +83,9 @@ Read [`references/copy-templates.md`](references/copy-templates.md) before writi
 Save and present two clearly separated, ready-to-paste publishing packages:
 1. **Asset Paths**: Exact file paths for `product.pdf`, `xhs_slide_01.png`–`05.png`, and `xianyu_cover.png` (noting that Xianyu gallery slots 2–5 reuse `xhs_slide_02.png`–`05.png`).
 2. **小红书发布包 (`output/<slug>/post_copy.md`)**:
-   - 3 high-CTR title options (each `<= 20` Chinese chars)
-   - **240–360 Chinese chars** zero-Markdown plain-text post body with light Emoji hierarchy (2–3 line pain-point hook + 4–5 scannable highlights `<= 32` chars each + 2-line print experience + 5–7 hashtags + compliant comment/DM keyword trigger)
+   - 3 first-person authentic high-CTR title options (each `<= 20` Chinese chars; avoid clickbait course-ad phrasing)
+   - **240–360 Chinese chars** zero-Markdown plain-text post body with light Emoji hierarchy (2–3 line real pain-point hook + 4 scannable method highlights `<= 32` chars each + 2-line paper experience + natural open-ended discussion question + 5–7 hashtags). **Strictly zero inducement/lead-gen triggers** (NO `点赞+收藏`, NO `防走丢`, NO `评论区扣【xx】`, NO `高清PDF领取`).
+   - Append a separate `=== 运营配合建议（不要复制进正文） ===` block with optimal posting windows, optional real-photo upgrade tips, and natural comment-reply wording when readers organically ask for the template.
 3. **闲鱼上架包 (`output/<slug>/xianyu_listing.txt`)**: Save as `.txt` pure plain text with **zero Markdown and zero Emoji**, containing 4 copy-ready sections:
    - **搜索关键词标题**: `<= 30` Chinese chars, packed with buyer search terms
    - **商品详情页正文**: **180–280 Chinese chars max** (1-line positioning + `【核心亮点】` 3 numbered `1.`–`3.` lines + `【资料包含】` 3 `·` spec lines + `【发货与说明】` 3 `·` lines including compliant non-refundable disclaimer; zero Markdown, zero Emoji, zero walls of text)

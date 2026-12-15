@@ -4,23 +4,24 @@ Use these tokens and skeletons when generating `output/<slug>/product.html`, `ou
 
 ## 1. Visual System Tokens
 
-### Track A — Swiss International / Editorial Minimalist (Xiaohongshu & PDF)
+### Track A — Warm Desk Editorial (Xiaohongshu) & Clean Swiss Print (PDF)
 For 效率自律 / 超级个体 / 名著拆解:
 
 ```css
 :root {
-  --bg-slide: #FAFAF8;
+  --bg-slide: #F7F5F0;       /* Warm paper desk feel, subtle dot-grid */
   --bg-print: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-subtle: #F3F3EF;
-  --ink: #111111;
-  --ink-muted: #52525B;
-  --border: #111111;
-  --border-soft: #D4D4D8;
-  /* Pick ONE accent: IKB Blue (#2563EB) or Safety Amber (#D97706) */
+  --surface-subtle: #EFECE4;
+  --ink: #141413;
+  --ink-muted: #57534E;
+  --border: #1C1917;
+  --border-soft: #D6D3CD;
+  /* Primary accent + highlighter marker for cover focal words */
   --accent: #2563EB;
-  --accent-soft: #EFF6FF;
-  --radius: 2px;
+  --accent-soft: #DBEAFE;
+  --highlight: #FDE047;
+  --radius: 12px;
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
 }
 ```
@@ -118,6 +119,11 @@ body {
 
 ## 3. Xiaohongshu 5-Slide 3:4 Carousel Skeleton (`slides.html`)
 
+### Anti-Throttle & High-CTR Visual Rules
+- **No matrix/ad headers**: Never render top bars with `TRACK A`, `TRACK B`, `01 / 05`, or bottom badges like `全套X页高清A4 PDF · 直接打印`.
+- **0.5-second mobile feed readability**: Cover headline must be `>= 80px` (`font-weight: 900`) with a highlighter underline (`--highlight: #FDE047`) on the core takeaway so it pops in 2-column feeds.
+- **Authentic desk texture**: Use subtle paper dot-grid background (`radial-gradient(#D6D3CD 1.4px, transparent 1.4px)`) and tilted realistic sheet previews (`transform: rotate(-1.2deg)`) with checked-off items and color-coded blocks.
+
 ```css
 * {
   box-sizing: border-box;
@@ -139,7 +145,7 @@ body {
 .slide {
   width: 1080px;
   height: 1440px;
-  padding: 72px;
+  padding: 72px 72px 68px;
   background: var(--bg-slide);
   position: relative;
   overflow: hidden;
@@ -148,36 +154,27 @@ body {
   justify-content: space-between;
 }
 
-.slide-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 26px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
 .slide-title {
-  font-size: 64px;
-  line-height: 1.22;
-  font-weight: 800;
+  font-size: 62px;
+  line-height: 1.2;
+  font-weight: 900;
   letter-spacing: -0.02em;
 }
 
 .slide-body {
-  font-size: 30px;
-  line-height: 1.55;
+  font-size: 29px;
+  line-height: 1.5;
 }
 ```
 
 ### 5-Slide Density Matrix
 | Output File | Role | Layout Density | Key Components |
 | --- | --- | --- | --- |
-| `xhs_slide_01.png` | Cover | Sparse | Pain-point headline (`<= 14` Chinese chars), subtitle pill badge, clean miniature preview card of the A4 sheet |
-| `xhs_slide_02.png` | Before vs. After | 2-Column Comparison | Left: "Before (混乱/无效努力)" muted card; Right: "After (一页纸清晰执行)" accented card |
-| `xhs_slide_03.png` | Core Framework | Balanced (3–4 Points) | Numbered 3–4 module breakdown showing how the PDF system works |
-| `xhs_slide_04.png` | Detail Zoom-In | Dense Preview | Concrete sample checklist / exercises / worksheet excerpt worth zooming in & bookmarking |
-| `xhs_slide_05.png` | Summary & CTA | Flow / Checklist | 3-step usage guide + soft save/comment keyword CTA (no external links or QR codes) |
+| `xhs_slide_01.png` | High-CTR Cover | Sparse | Conversational kicker pill, oversized pain-point headline (`<= 14` Chinese chars, `>= 80px`, highlighter accent), tilted realistic paper preview with checked items (zero PDF/ad badges) |
+| `xhs_slide_02.png` | Before vs. After | 2-Column Comparison | Left: "以前 (混乱/假性勤奋)" muted card; Right: "现在 (一页纸清晰执行)" accented card + bottom insight bar |
+| `xhs_slide_03.png` | Zero-Barrier Method | Balanced (3 Steps) | Numbered 3-step actionable breakdown anyone can draw on a plain A4 sheet |
+| `xhs_slide_04.png` | Filled Walkthrough | Dense Preview | Concrete filled-out example / schedule / worksheet excerpt worth zooming in & bookmarking |
+| `xhs_slide_05.png` | Pitfalls & Natural Ending | Checklist + Open Question | 3 common beginner pitfalls + warm zero-inducement open question inviting comment discussion (NO like/save/keyword CTA) |
 
 ## 4. Xianyu 1:1 Marketplace Cover Skeleton (`xianyu.html`)
 
