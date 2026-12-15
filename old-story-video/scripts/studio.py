@@ -237,6 +237,47 @@ def sheet(args, shots):
         board.save(out, "JPEG", quality=94)
 
 
+def face_sheet(args, data, shots):
+    """Pair each marked face with its context, in edit order, without captions."""
+    entries = []
+    for i, (raw, shot) in enumerate(zip(data, shots), 1):
+        cast = raw.get("acting")
+        if not isinstance(cast, dict):
+            raise ValueError(f"镜头 {i} 缺少 acting 对象，空镜请填 {{}}")
+        if args.faces not in cast:
+            continue
+        role = cast[args.faces]
+        if not isinstance(role, dict) or "face" not in role:
+            raise ValueError(f"镜头 {i} 的 {args.faces} 缺少 face，脸不可见时填 null")
+        face = role["face"]
+        if face is None:
+            continue
+        if (not isinstance(face, list) or len(face) != 3 or
+                not all(type(v) in (float, int) and 0 <= v <= 1 for v in face) or face[2] <= 0):
+            raise ValueError(f"镜头 {i} 的 face 应为 [中心横坐标, 中心纵坐标, 正方形边长占画宽比例]")
+        entries.append((i, shot, face))
+    if not entries:
+        raise ValueError(f"没有标注可见脸部的角色：{args.faces}")
+    cols = min(4, len(entries))
+    board = Image.new("RGB", (cols*322, math.ceil(len(entries)/cols)*234), "#242623")
+    pen = ImageDraw.Draw(board)
+    font = ImageFont.load_default(size=16)
+    for n, (i, shot, (cx, cy, width)) in enumerate(entries):
+        j = shot["count"] // 2
+        frame = paint(shot, j, (540, 960), args.fps)
+        side = max(1, round(width*frame.width))
+        left = min(frame.width-side, max(0, round(cx*frame.width-side/2)))
+        top = min(frame.height-side, max(0, round(cy*frame.height-side/2)))
+        detail = frame.crop((left, top, left+side, top+side))
+        x, y = n%cols*322+6, n//cols*234+6
+        board.paste(frame.resize((108, 192)), (x, y))
+        board.paste(detail.resize((192, 192)), (x+114, y))
+        pen.text((x, y+197), f'#{i:02}    {(shot["start"]+j)/args.fps:.2f}s',
+                 font=font, fill="#efe5ce")
+    with args.output.open("xb") as out:
+        board.save(out, "JPEG", quality=94)
+
+
 def soundtrack(args, seconds):
     cmd = ["-i", str(args.audio)]
     if not args.mix:
@@ -263,8 +304,11 @@ def produce(args, data, seconds, camera):
     for shot in shots:
         shot["centered"] = legacy
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    if args.sheet:
-        sheet(args, shots)
+    if args.sheet or args.faces is not None:
+        if args.sheet:
+            sheet(args, shots)
+        else:
+            face_sheet(args, data, shots)
         print(args.output)
         return
     size = (360, 640) if args.preview else (1080, 1920)
