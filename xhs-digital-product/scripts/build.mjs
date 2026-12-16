@@ -86,7 +86,7 @@ const allWarnings = [];
 const summaryParts = [];
 
 try {
-  // 1. 渲染 A4 打印版商品 PDF
+  // 1. 渲染 A4 打印版商品 PDF（自动读取 <meta name="pdf-filename"> 或命令行第2参数作为真实中文文件名）
   if (hasProduct) {
     const pdfPage = await browser.newPage({
       viewport: { width: 794, height: 1123 },
@@ -95,15 +95,26 @@ try {
     await pdfPage.goto(pathToFileURL(productHtml).href, { waitUntil: 'networkidle' });
     const pdfCheck = await detectOverflow(pdfPage, '.page', 'PDF .page');
     allWarnings.push(...pdfCheck.warnings);
+    const metaPdfName = await pdfPage.evaluate(() => {
+      const meta = document.querySelector('meta[name="pdf-filename"]');
+      if (meta && meta.content && meta.content.trim()) return meta.content.trim();
+      const title = (document.title || '').trim();
+      return title ? title.split(/[·|｜—\-]/)[0].trim() : '';
+    });
+    const rawPdfName = (process.argv[3] || metaPdfName || 'product')
+      .replace(/\.pdf$/i, '')
+      .replace(/[\\/:*?"<>|]/g, '')
+      .trim() || 'product';
+    const pdfFilename = `${rawPdfName}.pdf`;
     await pdfPage.pdf({
-      path: path.join(outDir, 'product.pdf'),
+      path: path.join(outDir, pdfFilename),
       format: 'A4',
       printBackground: true,
       preferCSSPageSize: true,
       margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' }
     });
     await pdfPage.close();
-    summaryParts.push(`product.pdf (${pdfCheck.count} 页)`);
+    summaryParts.push(`${pdfFilename} (${pdfCheck.count} 页)`);
   }
 
   // 2. 渲染小红书 5 张 3:4 (1080x1440) 组图

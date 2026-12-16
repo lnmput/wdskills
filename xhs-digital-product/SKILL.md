@@ -6,7 +6,7 @@ description: Generate a sellable A4 printable PDF digital product with dual-plat
 # Omnichannel Digital Product Studio (PDF + Xiaohongshu + Xianyu)
 
 End-to-end production pipeline that turns a topic or a day from a content plan into three ready-to-publish deliverables in `output/<slug>/` with zero external image generation API dependencies:
-1. **Commercial Product**: `product.pdf` (A4 print-ready).
+1. **Commercial Product**: `<真实中文产品名>.pdf` (A4 print-ready, e.g., `一页纸日计划复盘.pdf`, NEVER generic `product.pdf`).
 2. **Xiaohongshu Pack**: `xhs_slide_01.png`–`xhs_slide_05.png` (3:4 editorial carousel) + post copy.
 3. **Xianyu Pack**: `xianyu_cover.png` (1:1 high-converting square cover; inner gallery reuses `xhs_slide_02.png`–`05.png`) + SEO listing copy, SKU pricing table, and auto-delivery script.
 
@@ -15,7 +15,9 @@ End-to-end production pipeline that turns a topic or a day from a content plan i
 ### Step 1: Identify Track, Visual Themes & Output Slug
 Classify the request into one track and choose a URL-safe output directory (`output/<slug>/`):
 - **Track A (效率自律 / 超级个体 / 名著拆解)**:
-  - **Xiaohongshu Theme (De-commercialized Authentic Sharing)**: Warm Desk Editorial (`#F7F5F0` warm dot-grid paper, `#141413` ink, `#2563EB` cobalt blue accent + `#FDE047` highlighter marker, realistic tilted paper preview with checked items). Strictly avoid cold PPT/ad templates.
+  - **Xiaohongshu Theme (Fixed Walnut Brand Master + Warm Editorial Inner Slides)**:
+    - **Slide 1 Cover**: Use the permanent fixed photorealistic deep-walnut desk master (`/Users/yangzie/Documents/xhs/一页纸行动实验室/assets/cover_desk_walnut.jpg`, relative path `../../assets/cover_desk_walnut.jpg` from `内容/dayN/`) with bold white + warm-gold (`#FDE047`) headline in the top wood zone, and overlay the actual high-res A4 sheet onto the exact blank paper region (`left: 242.5px; top: 485px; width: 594px; height: 839px; mix-blend-mode: multiply; opacity: 0.93;`) so lighting blends authentically and every post maintains 100% consistent brand grid aesthetics.
+    - **Slides 2–5 Inner Pages**: Warm paper editorial (`#F7F4EE` dot-grid paper, `#1C140E` espresso ink, `#B45309` warm amber & `#1D4ED8` cobalt accents).
   - **Xianyu Cover Theme (High-Contrast E-Commerce Utility)**: Bold `#111111` or `#2563EB` top banner, bright `#FACC15` yellow tag pills, crisp layered A4 sheet mockup.
 - **Track B (小学一页纸启蒙 / 科学鸡娃)**:
   - **Xiaohongshu Theme**: Study-Notes / Warm Educational Grid (`#FFFDF7` cream paper, rounded cards, Pinyin/four-line grids or inline SVG geometry diagrams, warm accent `#059669` forest green or `#EA580C` coral orange).
@@ -27,6 +29,7 @@ Read [`references/design-systems.md`](references/design-systems.md) for the exac
 
 ### Step 2: Generate Commercial A4 Printable PDF (`output/<slug>/product.html`)
 Write a single self-contained HTML file at `output/<slug>/product.html` designed strictly for A4 printing (`210mm × 297mm`) with zero external CDN, font, or image URLs:
+- Always declare `<meta name="pdf-filename" content="<简洁真实中文产品名>">` inside `<head>` of `product.html` (e.g., `一页纸日计划复盘`), so `build.mjs` automatically outputs `<真实中文产品名>.pdf` instead of generic `product.pdf`.
 - Enforce `@page { size: A4; margin: 0; }` and fixed A4 `.page` containers (`width: 210mm; height: 297mm; padding: 16mm 15mm 18mm; page-break-after: always; overflow: hidden;` with `.page:last-child { page-break-after: auto; }`).
 - Use the Chinese-safe font stack: `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif`.
 - Build three required sections:
@@ -44,7 +47,7 @@ Write a self-contained HTML file at `output/<slug>/slides.html` containing **exa
 - Design slides to feel like an **authentic human sharing a real paper method they personally use**, not a template vendor selling files.
 
 Slide structure:
-- `xhs_slide_01` **(High-CTR Authentic Cover — Sparse Layout)**: Oversized emotional/pain-point headline (`<= 14` Chinese chars, `>= 80px` font size with highlighter accent so it reads in 0.5s in mobile 2-column feeds), conversational kicker pill, and a realistic tilted paper preview card showing real highlighted blocks, checked-off items, and handwritten-feel notes.
+- `xhs_slide_01` **(Fixed Brand Desk Master Cover — Sparse High-Contrast Layout)**: For Track A, mount the fixed walnut desk master (`../../assets/cover_desk_walnut.jpg`) as the `1080×1440` background, place a subtle warm-gold kicker pill + 2-line `80px` white/gold pain-point headline (`<= 14` Chinese chars) in the top safe zone (`top: 76px; height: 370px;`), and blend the crisp real A4 sheet content (with `Kaiti SC` blue-ink handwritten-style entries & highlighter strokes) onto the exact blank paper coordinates (`left: 242.5px; top: 485px; width: 594px; height: 839px; mix-blend-mode: multiply;`). Zero PDF/ad/matrix badges.
 - `xhs_slide_02` **(Pain Point vs. Solution — Comparison Layout)**: 2-column contrast of "Before (混乱/假性勤奋)" vs. "After (一页纸清晰执行)".
 - `xhs_slide_03` **(Core Method — Balanced 3 Steps)**: Zero-barrier 3-step actionable breakdown anyone can draw on a blank A4 sheet today.
 - `xhs_slide_04` **(Real Walkthrough / Detail Zoom-In — Dense Save-Worthy Preview)**: Concrete filled-out example or worksheet excerpt that encourages zooming in and bookmarking.
@@ -67,7 +70,7 @@ node <skill-dir>/scripts/build.mjs output/<slug>
 ```
 
 The script outputs into `output/<slug>/`:
-- `product.pdf` (A4 print-ready PDF)
+- `<真实中文产品名>.pdf` (A4 print-ready PDF, auto-named from `<meta name="pdf-filename">` or `<title>`)
 - `xhs_slide_01.png`–`xhs_slide_05.png` (2x Retina `2160×2880`)
 - `xianyu_cover.png` (2x Retina `2160×2160`)
 

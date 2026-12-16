@@ -4,24 +4,31 @@ Use these tokens and skeletons when generating `output/<slug>/product.html`, `ou
 
 ## 1. Visual System Tokens
 
-### Track A — Warm Desk Editorial (Xiaohongshu) & Clean Swiss Print (PDF)
+### Track A — Fixed Walnut Desk Master (Cover) & Warm Editorial Paper (Inner Slides / PDF)
 For 效率自律 / 超级个体 / 名著拆解:
+
+- **Fixed Brand Cover Master (Slide 1)**: `/Users/yangzie/Documents/xhs/一页纸行动实验室/assets/cover_desk_walnut.jpg` (use relative `../../assets/cover_desk_walnut.jpg` inside `内容/dayN/slides.html`).
+- **Exact Blank A4 Paper Coordinates on `1080×1440` Canvas**:
+  - `left: 242.5px; top: 485px; width: 594px; height: 839px;`
+  - Always apply `mix-blend-mode: multiply; opacity: 0.93;` so the warm desk-lamp lighting and subtle shadows bleed naturally through the crisp printed grid and blue-ink (`#1E3A8A`, `"Kaiti SC"`) handwritten-style entries.
+- **Top Headline Safe Zone**: `top: 76px; left: 72px; right: 72px; height: 370px;` — pure white `#FFFFFF` `80px` bold headline + `#FDE047` gold highlight on core phrase + soft dark-brown drop shadow (`0 6px 24px rgba(15, 8, 3, 0.72)`).
 
 ```css
 :root {
-  --bg-slide: #F7F5F0;       /* Warm paper desk feel, subtle dot-grid */
+  --bg-slide: #F7F4EE;       /* Warm editorial paper for Slides 2–5 */
   --bg-print: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-subtle: #EFECE4;
-  --ink: #141413;
-  --ink-muted: #57534E;
-  --border: #1C1917;
-  --border-soft: #D6D3CD;
-  /* Primary accent + highlighter marker for cover focal words */
-  --accent: #2563EB;
+  --surface-subtle: #EFEAE0;
+  --ink: #1C140E;
+  --ink-muted: #574C43;
+  --border: #261C15;
+  --border-soft: #D5CCC0;
+  --accent: #1D4ED8;
   --accent-soft: #DBEAFE;
+  --amber: #B45309;
+  --amber-soft: #FEF3C7;
   --highlight: #FDE047;
-  --radius: 12px;
+  --radius: 14px;
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
 }
 ```
@@ -122,7 +129,7 @@ body {
 ### Anti-Throttle & High-CTR Visual Rules
 - **No matrix/ad headers**: Never render top bars with `TRACK A`, `TRACK B`, `01 / 05`, or bottom badges like `全套X页高清A4 PDF · 直接打印`.
 - **0.5-second mobile feed readability**: Cover headline must be `>= 80px` (`font-weight: 900`) with a highlighter underline (`--highlight: #FDE047`) on the core takeaway so it pops in 2-column feeds.
-- **Authentic desk texture**: Use subtle paper dot-grid background (`radial-gradient(#D6D3CD 1.4px, transparent 1.4px)`) and tilted realistic sheet previews (`transform: rotate(-1.2deg)`) with checked-off items and color-coded blocks.
+- **Fixed Brand Desk Master (Track A Cover)**: Always composite the real A4 sheet onto `../../assets/cover_desk_walnut.jpg` using exact coordinates (`left: 242.5px; top: 485px; width: 594px; height: 839px; mix-blend-mode: multiply;`) so every post shares identical high-contrast dark-walnut lamp lighting and 100% crisp Chinese typography.
 
 ```css
 * {
