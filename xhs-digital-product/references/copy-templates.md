@@ -60,42 +60,41 @@ Save Xianyu copy as a **`.txt` file** (not `.md`) so users can copy directly int
 
 ## 2. Xiaohongshu Post Copy (`output/<slug>/post_copy.md`)
 
-**Platform & Anti-Throttle Rules (CRITICAL)**:
+**Platform, Anti-Throttle & Anti-AI-Tone Rules (CRITICAL)**:
 - **Zero Markdown**: Xiaohongshu does NOT render Markdown. Even though the filename ends in `.md`, the entire file MUST be **100% pure plain text** — **never** write `**加粗**`, `### 标题`, `- 列表`, `` `代码` ``, or `---`.
-- **Zero Inducement / Lead-Gen Triggers in Post Body**: Xiaohongshu aggressively throttles accounts (especially new or low-traffic accounts) to `< 50` views if the post body contains `点赞+收藏`, `防走丢`, `评论区扣【xx】`, `扣1领`, `获取方式`, or `高清PDF领取`. **NEVER** put these inside the pasteable post body.
-- **Authentic First-Person Voice**: Write like a real person sharing a paper method they personally use (avoid clickbait course-ad phrasing like `1小时抵8小时`). End with a genuine open-ended question to spark organic comments.
-- **Emoji allowed**: Use light Emoji anchors (`📌`, `1️⃣`–`4️⃣`, `🖨️`, `👇`).
-- **Sweet-spot length (240–360 Chinese chars)**: Enough hook + concrete value to earn organic saves, using **4 scannable bullets** (`<= 32` Chinese chars each).
+- **Zero Inducement / Lead-Gen Triggers in Post Body**: Xiaohongshu throttles accounts if the post body contains `点赞+收藏`, `防走丢`, `评论区扣【xx】`, `扣1领`, `获取方式`, or `高清PDF领取`. **NEVER** put these inside the pasteable post body.
+- **Zero AI-Tone / Anti-Report-Style Writing (aligned with `lieflat-less-ai-tone`)**:
+  - **NO numbered report lists**: Avoid `📌` + `1️⃣2️⃣3️⃣4️⃣` + `小标题：说明` bullet walls; write in **4–5 short, natural conversational paragraphs** as if chatting with a friend at your desk.
+  - **NO AI buzzwords or abstract jargon**: Ban `闭环`, `赋能`, `抓手`, `伪需求`, `物理隔离`, `最大干扰源`, `情绪自责`, `底层逻辑`, `颗粒度`. Replace with concrete daily details (`把效率App卸了`, `手机塞抽屉里`, `想起要拿快递`).
+  - **NO symmetric AI aphorisms or cliché closings**: Ban `不是……而是……`, `等于把同一天重复活了365遍`, and generic `你平时……最难坚持的原因是什么？评论区聊聊～`. End with a casual, specific everyday question (`大家平时用纸质计划多一点，还是习惯用手机记？`).
+- **Sweet-spot length (240–360 Chinese chars)**: Short paragraphs, breathable mobile pacing, zero walls of text.
+- **Mandatory Auto Check (Mode A)**: Always run `python3 /Users/yangzie/.agents/skills/lieflat-less-ai-tone/scripts/detect.py <post_copy.md>` on every drafted Xiaohongshu post, automatically fix any flagged A/B-level or semantic AI-tone hits, and re-verify before delivering to the user.
 
 ### Wrong vs. Right (Xiaohongshu)
-- WRONG: `觉得有用的姐妹记得点赞❤️+收藏⭐防走丢，想要6页高清PDF评论区扣【自律】获取！` (triggers marketing/inducement throttle)
-- RIGHT: `拿家里随便一张 A4 纸照着图 4 画一条时间轴就能开始！你平时一天里哪个时段最容易分心？评论区聊聊～` (authentic, sparks real comments)
+- WRONG (AI Report + Inducement): `📌 一页纸的4个核心闭环：1️⃣ 砍掉80%伪需求 2️⃣ 物理隔离干扰源... 想要高清PDF评论区扣【复盘】！`
+- RIGHT (Natural Human Voice): `以前早上总喜欢在备忘录写十几条待办，晚上看着没划完的一长串，心烦得直接躺床上刷手机。后来干脆把效率 App 全卸了，每晚睡前拿一张 A4 纸……大家平时用纸质计划多一点，还是习惯用手机记？`
 
 ### Exact Template (`post_copy.md`)
 
 ```text
-=== 备选标题（均 <= 20字，第一人称活人高点击风，直接复制） ===
-1. <第一人称痛点/反差标题1>
-2. <第一人称痛点/反差标题2>
-3. <第一人称痛点/反差标题3>
+=== 备选标题（均 <= 20字，去AI味真人口语风，直接复制） ===
+1. <口语化真实体验/反差标题1>
+2. <口语化真实体验/反差标题2>
+3. <口语化真实体验/反差标题3>
 
-=== 小红书笔记正文（240-360字，纯文本 + Emoji，零Markdown，零诱导词，直接复制粘贴） ===
-<2-3句真实第一人称痛点场景+情绪共鸣，50-80字>
+=== 小红书笔记正文（240-360字，去AI味真人口语版，零Markdown，零诱导词，直接复制粘贴） ===
+<第1段：2句真实生活痛点场景，不用抽象词，50-70字>
 
-📌 <1句亲测有效的核心方法引入，<= 35字>
-1️⃣ <核心实操亮点1，<= 32字>
-2️⃣ <核心实操亮点2，<= 32字>
-3️⃣ <核心实操亮点3，<= 32字>
-4️⃣ <核心实操亮点4，<= 32字>
+<第2段：1-2句自然切入自己换了纸质一页纸的真实改变，40-60字>
 
-🖨️ <2句纸质打印/手写体验，为什么比手机App管用，40-60字>
+<第3-4段：用大白话聊2-3个自己觉得最顺手的细节和真实生活例子，不用1️⃣2️⃣3️⃣汇报体，120-160字>
 
-<1句低门槛行动鼓励 + 开放式互动提问，零诱导词、零PDF口令>
+<第5段：1句纸质体验收尾 + 1句随口问的日常小问题，零诱导词、零PDF口令，40-50字>
 
-#标签1 #标签2 #标签3 #标签4 #标签5 #标签6
+#标签1 #标签2 #标签3 #标签4 #标签5
 
 === 运营配合建议（不要复制进正文） ===
-1. 发布时间：<结合赛道给出黄金发布时段，如晚 21:30-22:30 或早 07:45-08:30>
-2. 实拍加分项：<建议打印核心页手写实拍替换图1/图2提升活人感>
-3. 评论区自然承接：<当读者主动问“求电子版/求模板”时的温和自然回复话术>
+1. 发布时间：<结合赛道给出黄金发布时段，如晚 19:30-20:30 或早 07:45-08:15>
+2. 账号与实拍提醒：<如老号隐藏无关旧笔记 / 实拍加分建议>
+3. 评论区自然承接：<当读者主动问“求打印版/求模板”时的温和自然回复话术>
 ```

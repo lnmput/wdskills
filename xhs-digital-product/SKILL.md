@@ -86,9 +86,10 @@ Read [`references/copy-templates.md`](references/copy-templates.md) before writi
 Save and present two clearly separated, ready-to-paste publishing packages:
 1. **Asset Paths**: Exact file paths for `product.pdf`, `xhs_slide_01.png`–`05.png`, and `xianyu_cover.png` (noting that Xianyu gallery slots 2–5 reuse `xhs_slide_02.png`–`05.png`).
 2. **小红书发布包 (`output/<slug>/post_copy.md`)**:
-   - 3 first-person authentic high-CTR title options (each `<= 20` Chinese chars; avoid clickbait course-ad phrasing)
-   - **240–360 Chinese chars** zero-Markdown plain-text post body with light Emoji hierarchy (2–3 line real pain-point hook + 4 scannable method highlights `<= 32` chars each + 2-line paper experience + natural open-ended discussion question + 5–7 hashtags). **Strictly zero inducement/lead-gen triggers** (NO `点赞+收藏`, NO `防走丢`, NO `评论区扣【xx】`, NO `高清PDF领取`).
-   - Append a separate `=== 运营配合建议（不要复制进正文） ===` block with optimal posting windows, optional real-photo upgrade tips, and natural comment-reply wording when readers organically ask for the template.
+   - 3 natural first-person high-CTR title options (each `<= 20` Chinese chars; avoid clickbait course-ad phrasing)
+   - **240–360 Chinese chars** zero-Markdown, **anti-AI-tone conversational plain-text body** (4–5 short natural paragraphs with concrete everyday details; **NO** `1️⃣2️⃣3️⃣4️⃣` report-style bullet lists, **NO** AI buzzwords like `闭环/伪需求/干扰源/物理隔离`, **NO** symmetric `不是…而是…` aphorisms, **NO** inducement triggers like `点赞+收藏/评论区扣【xx】/高清PDF领取`, and end with a casual everyday question + 5–6 hashtags).
+   - **Mandatory Auto Anti-AI-Tone Pass (Mode A)**: After drafting `post_copy.md`, ALWAYS run `python3 /Users/yangzie/.agents/skills/lieflat-less-ai-tone/scripts/detect.py <path-to-post_copy.md>` automatically (without pausing to ask the user). Fix any flagged A/B-level or semantic AI-tone patterns following `lieflat-less-ai-tone` rules, re-run `detect.py` to confirm clean pass, and deliver the polished final copy in one turn.
+   - Append a separate `=== 运营配合建议（不要复制进正文） ===` block with optimal posting windows, account hygiene reminders, and natural comment-reply wording when readers organically ask for the template.
 3. **闲鱼上架包 (`output/<slug>/xianyu_listing.txt`)**: Save as `.txt` pure plain text with **zero Markdown and zero Emoji**, containing 4 copy-ready sections:
    - **搜索关键词标题**: `<= 30` Chinese chars, packed with buyer search terms
    - **商品详情页正文**: **180–280 Chinese chars max** (1-line positioning + `【核心亮点】` 3 numbered `1.`–`3.` lines + `【资料包含】` 3 `·` spec lines + `【发货与说明】` 3 `·` lines including compliant non-refundable disclaimer; zero Markdown, zero Emoji, zero walls of text)
