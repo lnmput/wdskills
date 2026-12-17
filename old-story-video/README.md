@@ -21,6 +21,19 @@ python3 scripts/drawing_budget.py "$EP/预算.json" init 65 8
 
 交付检查 `python3 scripts/episode.py verify "$NAME"`。除上述文件外需有 `文案/旁白稿.txt`、`制作工程/shots.json`、`验收报告.md`、`史料与声明.md`、视频号发布三项、根目录的 `007-正式成片.mp4`、`007-无字幕母版.mp4`。脚本核查文件、音画规格、时长、素材引用和解码。画风、动作、字幕可读性、口播音色与审稿状态需另外人工核验。仅给出选题、改稿和无图修改时不要调用绘图工具。
 
+## 逐图登记
+
+每次 reserve 只允许一张。复杂动作在该次命令后追加 `--reference "实拍来源和观察到的连接关系"`。生成后由制作方放大核验，用以下命令记录实际结果。每次仅执行适用的一行，示例内容不能照抄。
+
+```sh
+python3 scripts/drawing_budget.py "$EP/预算.json" status
+python3 scripts/drawing_budget.py "$EP/预算.json" review pass "原尺寸核对两手握把，双脚分别接触正确脚蹬，空鞍座可见" --image 原画/01.png
+python3 scripts/drawing_budget.py "$EP/预算.json" review fail "车架三角区出现第三只鞋" --image 原画/01.png
+python3 scripts/drawing_budget.py "$EP/预算.json" review excluded "废图隔离，删去重复镜头，沿用已审侧面图"
+```
+
+待检或失败会阻止下一次登记和交付。失败图只能弃用。调用无返回时用 excluded 说明无图原因，不退预算。旧账本有历史请求时按 status 显示顺序复核原图，不重新出图。文件路径相对本期目录。脚本检查登记状态和图像文件指纹，不能识别解剖、机械错误，改尺寸、重排的衍生图和复用素材需另做目视复核。
+
 ## 定稿前的人工审核
 
 新片先交待审稿。你会看到版本号、标题、年代地域、内容范围和终点、预计时长、完整旁白、分段画面提纲和出处。比如相亲专题讲到双方如何回话就收尾。

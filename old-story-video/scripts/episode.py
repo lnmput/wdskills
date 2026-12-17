@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 from check_pace import check
+from drawing_budget import outstanding, digest
 
 ROOT = Path('/Users/yangzie/Documents/xhs/旧时光档案局/内容')
 DIRS = ['文案','配音','字幕','原画','制作工程','视频号发布']
@@ -35,12 +36,19 @@ def delivery(folder, root=ROOT):
         require((folder/name).read_text().strip(), '空文件 '+name)
     budget = json.loads((folder/'预算.json').read_text())
     require(0 <= budget['used'] <= budget['plan'], '绘图超预算')
+    require(not outstanding(budget), '存在待检或未处理的不合格图片')
+    blocked = {r.get('sha256') for r in budget['requests'] if r.get('state')=='excluded'}
+    passed = {r['image']:r['sha256'] for r in budget['requests'] if r.get('state')=='pass'}
     shots = json.loads((folder/'制作工程/shots.json').read_text())
     require(len(shots)>1 and shots[0].get('captions') is False and
             shots[0]['camera']['type']=='hold', '首镜需静止题图并关闭叠字')
     for shot in shots:
         image = (folder/'制作工程'/shot['image']).resolve()
         require(folder.resolve() in image.parents and image.is_file(), '素材不在交付目录 '+str(image))
+        key = str(image.relative_to(folder.resolve()))
+        content = digest(image)
+        require(content not in blocked, '镜头使用已弃用图片 '+key)
+        require(key not in passed or passed[key]==content, '已审原图被替换 '+key)
     cover = info(folder/'视频号发布/封面_3比4.jpg')['streams'][0]
     require((cover['width'],cover['height'])==(1080,1440),'封面尺寸错误')
     for kind in ['正式成片','无字幕母版']:
