@@ -17,6 +17,22 @@ MODEL = "doubao-seed-audio-1-5-261128"
 MOUNTAIN_TEMPLE = Path(__file__).resolve().parents[1] / "assets" / "mountain-temple-narrator.wav"
 
 
+def ark_key():
+    key = os.environ.get("ARK_API_KEY", "").strip()
+    if key:
+        return key
+    path = Path.home() / ".config/volcengine/ark-key"
+    if not path.is_file():
+        return ""
+    stat = path.stat()
+    if stat.st_uid != os.getuid() or stat.st_mode & 0o077:
+        raise SystemExit("本机 ark-key 文件应仅当前用户可读，未发送请求。")
+    key = path.read_text(encoding="utf-8").strip()
+    if any(c.isspace() for c in key):
+        raise SystemExit("ark-key 应为单行密钥，未发送请求。")
+    return key
+
+
 def voice_reference(path: Path) -> dict:
     suffix = path.suffix.lower().lstrip(".")
     if suffix not in {"wav", "mp3"}:
@@ -94,9 +110,9 @@ def main() -> None:
     prompt = args.script.read_text(encoding="utf-8").strip()
     if not prompt:
         parser.error("声音脚本为空。")
-    key = os.environ.get("ARK_API_KEY", "").strip()
+    key = ark_key()
     if not key:
-        parser.error("当前进程缺少 ARK_API_KEY，未发送请求。")
+        parser.error("缺少 ARK_API_KEY 或本机 ~/.config/volcengine/ark-key，未发送请求。")
 
     reference_path = MOUNTAIN_TEMPLE if args.voice == "mountain-temple" else args.reference_audio
     try:

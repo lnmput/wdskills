@@ -1,5 +1,6 @@
 """Local checks for 旧时光档案局. Never call external generation services."""
 import argparse
+import fcntl
 import json
 from pathlib import Path
 import re
@@ -63,6 +64,24 @@ def delivery(folder, root=ROOT):
         subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(path),'-f','null','-'],check=True)
     print('交付检查通过',folder)
 
+INDEX = Path(__file__).resolve().parents[1] / "episodes.md"
+
+def register(name, index=INDEX):
+    if not re.fullmatch(r'[0-9]{3} [^/\r\n]+', name) or not name[4:].strip():
+        raise ValueError("无效期号或标题")
+    with index.open("r+", encoding="utf-8") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        text = f.read()
+        for line in text.splitlines():
+            if line.startswith(name[:3] + " "):
+                if line != name:
+                    print("该期已登记，保留原选题，请核对标题", line)
+                return False
+        f.seek(0, 2)
+        f.write(("\n" if text and not text.endswith("\n") else "") + name + "\n")
+        f.flush()
+        return True
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('action',choices=['init','voice','verify'])
@@ -82,6 +101,8 @@ def main():
         print('原声检查通过',voice(folder))
     else:
         delivery(folder)
+        if register(args.name):
+            print("已登记", args.name)
 
 if __name__=='__main__':
     try:

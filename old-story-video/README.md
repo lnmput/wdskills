@@ -4,6 +4,10 @@
 
 `old-story-video` 把有出处的年代生活与人物往事做成 3 分钟以内的中文竖屏有声连环画。《旧时光档案局》默认一期只讲一个生活问题，讲到这个问题回答完为止。
 
+## 轻量启动
+
+`$old-story-video 开始下一期` 默认只读入口和 [已用选题](episodes.md)。下一编号由清单最大编号加一得出。verify 成功后按期号去重登记，重复验收不追加。已用期号改题时人工核对后更新对应行。其他程序制作的内容须单独补记，清单不代表发布状态。
+
 ## 栏目操作
 
 《旧时光档案局》默认 60–75 秒，上限 90 秒。以下从 Skill 根目录运行，按阶段逐步执行。仅用于已审定的新集，替换示例集名和预算。每次新会话重新设置 EP。已有工程不要再次 init。
@@ -40,7 +44,7 @@ python3 scripts/drawing_budget.py "$EP/预算.json" review excluded "废图隔�
 
 你可以直接指出要改的段落，收到新版全文后再确认。回复“这版通过，开始制作”等明确意见后，已委托的成片才进入配音、出图和渲染。只确认选题或同意使用付费配音，不算通过文稿。已审定的文稿无需重复确认，实质改稿需再审。
 
-审稿由 Codex 按 [技能流程](SKILL.md#2-交人工审稿等用户确认)执行。下方命令用于审定后的制作，单独运行脚本不会检查审稿状态。
+审稿由 Codex 按 [技能流程](references/draft.md#2-交人工审稿等用户确认)执行。下方命令用于审定后的制作，单独运行脚本不会检查审稿状态。
 
 ## 《旧时光档案局》栏目样式
 
@@ -103,11 +107,11 @@ python3 scripts/drawing_budget.py "$EP/预算.json" review excluded "废图隔�
 
 ## 制作命令
 
-从仓库根目录运行。使用 Python 3.10+、FFmpeg（含 `libx264`）及 `ffprobe`。已有音轨可以直接运行第二条，渲染无需联网。配音会消耗方舟账户额度，使用提前配置在环境变量里的 `ARK_API_KEY`，也可以通过 `--model` 指定已开通的模型或接入点。请求状态不明时先查原任务和用量。
+从 Skill 根目录运行。栏目优先按[配音固定入口](references/voice.md)执行 `python3 scripts/narrate.py` 离线预检。以下为通用底层示例，勿对同一期重复执行。使用 Python 3.10+、FFmpeg（含 `libx264`）及 `ffprobe`。已有音轨可以直接运行第二条，渲染无需联网。配音会消耗方舟账户额度，优先读取环境变量 `ARK_API_KEY`，其次读取 `~/.config/volcengine/ark-key`，也可以通过 `--model` 指定已开通的模型或接入点。请求状态不明时先查原任务和用量。
 
 ```bash
-python3 old-story-video/scripts/generate_audio.py /path/to/episode/timeline.txt /path/to/episode/audio.wav --voice mountain-temple
-python3 old-story-video/scripts/render_video.py /path/to/episode/shots.json /path/to/episode/audio.wav /path/to/episode/final.mp4
+python3 scripts/generate_audio.py /path/to/episode/timeline.txt /path/to/episode/audio.wav --voice mountain-temple
+python3 scripts/render_video.py /path/to/episode/shots.json /path/to/episode/audio.wav /path/to/episode/final.mp4
 ```
 
 镜头表中的 `end` 是该镜头的**绝对出点秒数**。首镜从 0 开始，后一镜接前镜出点，最后一镜由音轨实长自动补齐。`image` 是相对于镜头表的图片路径。`from` 和 `to` 都是 `[缩放, 横向位置, 纵向位置]`。位置是沿剩余可裁切空间的 0 到 1，`[0, 0]` 靠左上，`[1, 1]` 靠右下。缩放恰好为 1 时画面填满，可裁切的移动范围为零。用竖幅原图，并先检查原图中心裁成 9:16 后是否仍能覆盖起框与落框。

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 import wave
 from pathlib import Path
-from episode import delivery, voice
+from episode import delivery, voice, register
 
 GOOD = """1
 00:00:00,100 --> 00:00:03,500
@@ -34,6 +34,17 @@ FAST = """1
 """
 
 class TestEpisode(unittest.TestCase):
+    def test_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            index = Path(tmp)/'episodes.md'
+            index.write_text('006 旧题')
+            self.assertTrue(register('007 包书皮', index))
+            self.assertFalse(register('007 包书皮', index))
+            self.assertFalse(register('007 修改版', index))
+            self.assertEqual(index.read_text(),'006 旧题\n007 包书皮\n')
+            with self.assertRaises(ValueError):
+                register('008 主题\n009 错误', index)
+
     def test_checks(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
