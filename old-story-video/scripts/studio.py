@@ -177,8 +177,8 @@ def paint(s, j, size, fps):
 def subtitles(args, width):
     if not args.srt:
         return lambda frame, t: None
-    font = ImageFont.truetype(str(args.font or "/System/Library/Fonts/Supplemental/Songti.ttc"),
-                              round(width*.047))
+    font = ImageFont.truetype(str(args.font or "/System/Library/Fonts/STHeiti Medium.ttc"),
+                              round(width*.056))
     def stamp(code):
         h, m, s = code.replace(",", ".").split(":")
         return 3600*int(h)+60*int(m)+float(s)
@@ -210,8 +210,8 @@ def subtitles(args, width):
             if a <= t < b:
                 pen = ImageDraw.Draw(frame)
                 for i, row in enumerate(reversed(rows)):
-                    pen.text((width*.5, frame.height*.82-i*width*.066), row, font=font,
-                             anchor="mm", fill="#fff7e6", stroke_width=max(1, round(width/540)),
+                    pen.text((width*.5, frame.height*.82-i*width*.076), row, font=font,
+                             anchor="mm", fill="#fff7e6", stroke_width=max(1, round(width/300)),
                              stroke_fill="#262422")
                 break
     return draw

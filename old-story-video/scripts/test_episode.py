@@ -1,0 +1,64 @@
+"""Offline regression tests. No generation API, no writes to the channel."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+import wave
+from pathlib import Path
+from episode import delivery, voice
+
+GOOD = """1
+00:00:00,100 --> 00:00:03,500
+旧时光档案局，第六份档案。
+
+2
+00:00:04,000 --> 00:00:06,500
+小时候怎么包书皮
+
+3
+00:00:07,000 --> 00:00:10,000
+开学第一天，先包书皮。
+"""
+FAST = """1
+00:00:00,080 --> 00:00:02,600
+旧时光档案局，第六份档案。
+
+2
+00:00:03,280 --> 00:00:07,320
+第一次学骑大梁自行车，您是怎么从横梁底下掏过去的？
+
+3
+00:00:07,560 --> 00:00:11,800
+左脚踩着脚蹬子，右脚在地上蹬两下，人就跟着车往前滑。
+"""
+
+class TestEpisode(unittest.TestCase):
+    def test_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            for name in ['配音','字幕']:
+                (d/name).mkdir()
+            with wave.open(str(d/'配音/旁白.wav'),'wb') as w:
+                w.setparams((1,2,8000,0,'NONE','NONE'))
+                w.writeframes(bytes(12*16000))
+            srt = d/'字幕/完整字幕.srt'
+            ledger = d/'预算.json'
+            def budget(*args):
+                return subprocess.run([sys.executable,str(Path(__file__).with_name('drawing_budget.py')),
+                    str(ledger),*args],capture_output=True).returncode
+            self.assertEqual(budget('init','60','1'),0)
+            srt.write_text(FAST)
+            self.assertNotEqual(budget('reserve','首图'),0)
+            self.assertEqual(json.loads(ledger.read_text())['used'],0)
+            srt.write_text(GOOD.replace('07,000','09,000').replace('10,000','12,000'))
+            with self.assertRaises(ValueError):
+                voice(d)
+            srt.write_text(GOOD)
+            self.assertEqual(budget('reserve','首图'),0)
+            self.assertNotEqual(budget('reserve','额外'),0)
+            with self.assertRaisesRegex(ValueError,'交付目录'):
+                delivery(d)
+
+if __name__ == '__main__':
+    unittest.main()

@@ -33,6 +33,11 @@ def main():
         else:
             data = json.loads(args.ledger.read_text())
             if args.op == "reserve":
+                from episode import voice
+                try:
+                    voice(args.ledger.resolve().parent)
+                except Exception as exc:
+                    parser.error(f"无法放行绘图：{exc}")
                 if args.count < 1 or not args.purpose.strip() or data["used"] + args.count > data["plan"]:
                     parser.error("无效或超出已审预算，停止绘图")
                 data["used"] += args.count
