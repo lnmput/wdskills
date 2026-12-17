@@ -14,46 +14,50 @@ Both **Xianyu (闲鱼)** and **Xiaohongshu (小红书)** render listing/post bod
 
 Save Xianyu copy as a **`.txt` file** (not `.md`) so users can copy directly into Xianyu without accidentally grabbing Markdown syntax. **Strictly zero Markdown AND zero Emoji.**
 
-### Word-Count Budget for Listing Body
-- **Total length**: **180–280 Chinese characters** (scannable in 10 seconds on one phone screen).
-- **Never** write multi-sentence essays or long parenthetical explanations inside bullets.
+### Xianyu Search & Conversion Rules (CRITICAL)
+1. **Line 1 of Description = Listing Title**: Xianyu has NO separate title field — it displays the first 22–30 characters of the description as the card title and weights search keywords from Line 1. **ALWAYS** place the `<= 30`-char SEO keyword title directly on Line 1 of the pasteable description.
+   - **Ban zero-search prefixes & symbols**: NEVER start with `上班族、考研党专用的…`, `小学1-4年级《自创书名》…`, `《》`, or `、`.
+   - **Front-load buyer search terms**: Start immediately with high-volume nouns + format tags (e.g., `每日计划表pdf电子版可打印 A4自律复盘模板考研学习日程打卡表`, `大九九乘法口诀表19x19口算练习题pdf电子版 小学1-4年级速算可打印`).
+2. **Human Sharing Tone (Anti-Ad)**: Start Paragraph 2 as an authentic creator sharing a sheet they made (`自己整理排版的……黑白打印很省墨`), NOT a stiff corporate sales pitch.
+3. **Avoid Virtual-Automation Triggers**: Do NOT write `24H自动秒发` or `拍下秒发网盘` in the public description; write `电子资料不发快递，拍下后发下载链接，手机电脑随时保存打印`.
+4. **Competitive Pricing & Free Shipping**: Always remind the user to enable **包邮** and use a **¥1.99 low-price trial SKU** (1–2 core pages) so the search card shows `¥1.99`, paired with **¥3.99–¥4.99** full single set and **¥9.90–¥14.90** multi-pack bundle.
 
 ### Exact Template (`xianyu_listing.txt`)
 
 ```text
-=== 闲鱼搜索标题（30字内，直接复制） ===
-<30字内搜索长尾词标题，例：大九九乘法口算打卡表60天A4打印PDF拆十法小学1-4年级电子资料>
+=== 闲鱼宝贝描述（直接全选复制粘贴，第一行即为闲鱼搜索标题） ===
+<30字内高搜索词标题，无书名号无废话前缀，例：每日计划表pdf电子版可打印 A4自律复盘模板考研学习日程打卡表>
 
-=== 闲鱼商品正文（纯文本、无Emoji，直接复制粘贴） ===
-<1句核心定位+适用人群，<= 40字，例：小学1-4年级《大九九·每天只玩一格》60天口算打卡表，共15页高清PDF，每天2分钟轻松练出数感。>
+自己整理排版的<产品简名>，一共<X>页高清A4电子版PDF，极简线框设计，家用黑白打印机打出来非常清晰省墨，也支持导入iPad手写。
 
-【核心亮点】
-1. <亮点1：<= 22字，例：拆十法看懂算理，告别死记硬背>
-2. <亮点2：<= 22字，例：自带虚线遮挡自测，孩子独立练、解放家长>
-3. <亮点3：<= 22字，例：每天仅3-5题配涂星打卡，零抵触坚持60天>
+<2句口语化痛点与使用场景说明，不用营销腔，说明为什么好用、适合谁>
 
-【资料包含】
-· 页数周期：<如：共15页，60天完整打卡>
-· 文件格式：<如：高清无水印矢量PDF，A4黑白或彩打均清晰>
-· 核心内容：<1行简述，如：11x11至19x19分阶拆解 + 涂星进度表 + 遮挡答案>
+【<X>页完整目录】
+P1 <页名>：<1句简短说明>
+P2 <页名>（可反复多印）：<1句简短说明>
+P3 <页名>：<1句简短说明>
+...
 
-【发货与说明】
-· 拍下后自动发网盘链接，手机和电脑随时下载打印
-· 可自行A4打印，反复练习不限次数
-· 电子资料具有可复制性，发货后不支持退换，介意慎拍
+【格式与发货说明】
+格式：标准A4高清无水印矢量PDF，支持黑白打印、彩打及iPad GoodNotes/Notability导入
+发货：电子资料不发快递，拍下后发下载链接，手机电脑随时保存打印
+售后：电子资料可复制，发出后不支持无理由退换，介意请勿拍
 
-=== 多规格 SKU 定价建议 ===
-1. 体验装（前X页试玩版）：2.9元
-2. 完整版（全套XX页高清PDF）：9.9元
-3. 全套合集（本套+同系列合集/全年更新）：19.9元
+=== 备选标题行（可按测试效果替换第一行，均30字内） ===
+<备选30字内高搜索词标题>
 
-=== 自动发货回复话术（直接复制配置） ===
-感谢下单！您购买的《<产品名>》高清无水印A4打印PDF已备好：
+=== 多规格 SKU 定价建议（必须勾选包邮，用低价规格拉高搜索点击率） ===
+1. 尝鲜单页/双页（核心执行页+示范页）：1.99元
+2. 完整实战版（全套X页高清无水印A4 PDF）：3.99元
+3. 系列合集包（本套+同系列全套共XX页）：9.90元
 
-提取链接：【此处填网盘链接】
+=== 发货自动回复话术（直接复制配置） ===
+感谢支持，您拍下的《<产品名>》A4高清无水印PDF已备好：
+
+下载链接：【此处填链接】
 提取码：【此处填提取码】
 
-打印建议：直接选A4纸“实际大小”或“适应页面”黑白/彩色打印均可。如链接失效或下载遇到问题，随时留言，看到立刻为您补发。
+使用建议：直接选A4纸“实际大小”黑白或彩色打印均可，推荐把核心执行页单独多印15到30张放桌面使用。如果链接失效或打不开，随时留言我第一时间补发。
 ```
 
 ---

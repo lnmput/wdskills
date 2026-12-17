@@ -18,10 +18,10 @@ Classify the request into one track and choose a URL-safe output directory (`out
   - **Xiaohongshu Theme (Fixed Walnut Brand Master + Warm Editorial Inner Slides)**:
     - **Slide 1 Cover**: Use the permanent fixed photorealistic deep-walnut desk master (`/Users/yangzie/Documents/xhs/一页纸行动实验室/assets/cover_desk_walnut.jpg`, relative path `../../assets/cover_desk_walnut.jpg` from `内容/dayN/`) with bold white + warm-gold (`#FDE047`) headline in the top wood zone, and overlay the actual high-res A4 sheet onto the exact blank paper region (`left: 242.5px; top: 485px; width: 594px; height: 839px; mix-blend-mode: multiply; opacity: 0.93;`) so lighting blends authentically and every post maintains 100% consistent brand grid aesthetics.
     - **Slides 2–5 Inner Pages**: Warm paper editorial (`#F7F4EE` dot-grid paper, `#1C140E` espresso ink, `#B45309` warm amber & `#1D4ED8` cobalt accents).
-  - **Xianyu Cover Theme (High-Contrast E-Commerce Utility)**: Bold `#111111` or `#2563EB` top banner, bright `#FACC15` yellow tag pills, crisp layered A4 sheet mockup.
+  - **Xianyu Cover Theme (De-templated High-CTR Desk Paper Close-Up)**: Rotate distinct tactile paper/desk palettes per issue (e.g., warm cream dot-grid + coral red, mint graph paper + forest green, cool slate-blue + cobalt/orange, warm oat paper + burgundy) so consecutive listings NEVER look like cloned batch templates. Use an oversized `>= 80px` 2-line utility headline, 1–2 zoomed-in realistic A4 sheets with handwritten/highlighter details legible in mobile 2-column feeds, and a single clean bottom badge (`bottom >= 64px`). **NEVER** use black/yellow ad top banners, 3-box micro-text footers, or throttle-trigger words (`24H自动秒发`, `拍下秒发网盘`).
 - **Track B (小学一页纸启蒙 / 科学鸡娃)**:
   - **Xiaohongshu Theme**: Study-Notes / Warm Educational Grid (`#FFFDF7` cream paper, rounded cards, Pinyin/four-line grids or inline SVG geometry diagrams, warm accent `#059669` forest green or `#EA580C` coral orange).
-  - **Xianyu Cover Theme**: High-contrast sunshine yellow `#FBBF24` & emerald green `#059669` badge layout emphasizing `A4打印直出 / 含分离答案页 / 拍下秒发`.
+  - **Xianyu Cover Theme (De-templated Parent-Friendly Close-Up)**: Rotate bright warm study-desk palettes per issue (warm cream + emerald green, soft sky-blue + coral orange, pale butter yellow + navy) with `>= 80px` searchable headline, zoomed-in actual worksheet excerpt (with penciled answers/checkmarks), and clean `电子版PDF · A4可打印 · 含分离答案` pill. **NEVER** use ad banners or `秒发网盘` triggers.
 
 Read [`references/design-systems.md`](references/design-systems.md) for the exact CSS tokens, A4 `.page` geometry, 5-slide `1080×1440` templates, and Xianyu `1080×1080` cover skeleton before writing HTML.
 
@@ -56,12 +56,13 @@ Slide structure:
 *Completion Criterion*: `output/<slug>/slides.html` exists with exactly 5 `.slide` containers (`1080px × 1440px`), `>= 28px` body text, `>= 72px` padding, zero external URLs, and zero matrix/ad/inducement labels.
 
 ### Step 4: Generate Xianyu 1:1 Marketplace Cover (`output/<slug>/xianyu.html`)
-Write a self-contained HTML file at `output/<slug>/xianyu.html` with a single `.xianyu-cover` container (`width: 1080px; height: 1080px; overflow: hidden;`, zero external URLs) optimized for Xianyu's square search feed so key text is never cropped:
-- **Top Banner**: High-contrast pill badges (e.g., `高清无水印PDF` · `A4黑白打印友好` · `24H自动秒发`).
-- **Center Hero**: Tilted/layered realistic A4 sheet preview cards showing real content density + bold 2-line utility headline (`<= 16` Chinese chars, font size `>= 64px`).
-- **Bottom Spec Strip**: 3 crisp metric boxes (`总页数: XX页` | `格式: PDF直打` | `发货: 秒发网盘`).
+Write a self-contained HTML file at `output/<slug>/xianyu.html` with a single `1080px × 1080px` `.xianyu-cover` container (`overflow: hidden;`, zero external URLs) optimized for **0.5-second readability in Xianyu's mobile 2-column search feed** and **anti-homogenization**:
+- **Differentiated Palette & Composition**: Rotate background texture and accent color across consecutive issues so listings in the same shop never look like identical cloned templates.
+- **Top Zone**: 1 clean kicker pill (`电子版 PDF · 黑白直打省墨` or `6页 A4 高清 PDF`) + 1 oversized utility headline (`>= 80px`, `font-weight: 900`, `<= 14` Chinese chars, 1–2 lines) + optional compact page-count stamp (`6页 A4全套`). **NEVER** use black/yellow promo top banners.
+- **Zoomed-In Paper Stage**: 1–2 large, tilted realistic A4 sheets (`width: 600px–790px`) showing enlarged, readable core sections (`>= 22px` inside the mockup) with simulated highlighter strokes, checkmarks, or handwritten demo entries so buyers immediately see what the printed sheet looks like.
+- **Safe Bottom Badge**: At most 1 crisp bottom trust pill positioned at `bottom >= 64px` (avoiding headless-render or card-radius cropping). **NEVER** render 3-column micro-text spec footers or virtual-automation trigger words (`24H自动秒发`, `拍下秒发网盘`).
 
-*Completion Criterion*: `output/<slug>/xianyu.html` exists with a `1080px × 1080px` `.xianyu-cover` containing Top Banner, Center Hero (`>= 64px` headline + layered A4 preview), Bottom 3-box Spec Strip, and zero external URLs.
+*Completion Criterion*: `output/<slug>/xianyu.html` exists as a `1080px × 1080px` self-contained cover with a distinct non-cloned palette, `>= 80px` headline, zoomed-in readable A4 preview, `bottom >= 64px` safe zone, zero ad banners / `秒发网盘` triggers, and zero external URLs.
 
 ### Step 5: Render All Omnichannel Assets
 Ensure `playwright` is resolvable in the workspace (install via `npm i -D playwright` if missing), then run the bundled renderer (resolve `<skill-dir>` to the directory containing this `SKILL.md`):
@@ -90,10 +91,10 @@ Save and present two clearly separated, ready-to-paste publishing packages:
    - **240–360 Chinese chars** zero-Markdown, **anti-AI-tone conversational plain-text body** (4–5 short natural paragraphs with concrete everyday details; **NO** `1️⃣2️⃣3️⃣4️⃣` report-style bullet lists, **NO** AI buzzwords like `闭环/伪需求/干扰源/物理隔离`, **NO** symmetric `不是…而是…` aphorisms, **NO** inducement triggers like `点赞+收藏/评论区扣【xx】/高清PDF领取`, and end with a casual everyday question + 5–6 hashtags).
    - **Mandatory Auto Anti-AI-Tone Pass (Mode A)**: After drafting `post_copy.md`, ALWAYS run `python3 /Users/yangzie/.agents/skills/lieflat-less-ai-tone/scripts/detect.py <path-to-post_copy.md>` automatically (without pausing to ask the user). Fix any flagged A/B-level or semantic AI-tone patterns following `lieflat-less-ai-tone` rules, re-run `detect.py` to confirm clean pass, and deliver the polished final copy in one turn.
    - Append a separate `=== 运营配合建议（不要复制进正文） ===` block with optimal posting windows, account hygiene reminders, and natural comment-reply wording when readers organically ask for the template.
-3. **闲鱼上架包 (`output/<slug>/xianyu_listing.txt`)**: Save as `.txt` pure plain text with **zero Markdown and zero Emoji**, containing 4 copy-ready sections:
-   - **搜索关键词标题**: `<= 30` Chinese chars, packed with buyer search terms
-   - **商品详情页正文**: **180–280 Chinese chars max** (1-line positioning + `【核心亮点】` 3 numbered `1.`–`3.` lines + `【资料包含】` 3 `·` spec lines + `【发货与说明】` 3 `·` lines including compliant non-refundable disclaimer; zero Markdown, zero Emoji, zero walls of text)
-   - **多规格 SKU 定价建议**: Low-price hook (2.9元) + Core full edition (9.9元) + Bundle/annual update (19.9元)
-   - **自动发货回复话术**: Concise post-payment download & A4 print guide
+3. **闲鱼上架包 (`output/<slug>/xianyu_listing.txt`)**: Save as `.txt` pure plain text with **zero Markdown and zero Emoji**, structured strictly for Xianyu's real publishing mechanics:
+   - **闲鱼宝贝描述（第一行 = 搜索标题，直接全选复制粘贴）**: Because Xianyu has NO separate title input and displays **Line 1 of the description as the listing title**, Line 1 MUST be the `<= 30`-char high-search-volume keyword string (NO `《》` book marks, NO filler prefixes like `上班族专用的`, NO invented zero-search names; front-load buyer search terms like `每日计划表pdf电子版可打印 A4自律复盘模板考研学习日程打卡表`). Leave 1 blank line, then open in a natural human-sharing tone (`自己整理排版的……`) followed by `【X页完整目录】` and `【格式与发货说明】` (avoiding `24H自动秒发` / `网盘秒发` triggers; include compliant non-refundable disclaimer).
+   - **备选标题行**: 1 alternative `<= 30`-char keyword line for A/B testing.
+   - **多规格 SKU 定价建议（必须勾选包邮）**: High-CTR low-price hook (`1.99元` single/2-page trial) + core full edition (`3.99元–4.99元`) + multi-pack series bundle (`9.90元–14.90元`).
+   - **发货自动回复话术**: Concise post-payment download & A4 print guide.
 
-*Completion Criterion*: `post_copy.md` and `xianyu_listing.txt` exist in `output/<slug>/`, both files are verified to contain zero Markdown syntax (`**`, `###`, `` ` ``, `---`, `- `) in pasteable copy, `xianyu_listing.txt` contains zero emojis, the Xianyu body is `180–280` Chinese characters with `<= 25`-char bullets, and all 7 asset paths + both publishing packs are delivered to the user.
+*Completion Criterion*: `post_copy.md` and `xianyu_listing.txt` exist in `output/<slug>/`, both files are verified to contain zero Markdown syntax (`**`, `###`, `` ` ``, `---`, `- `) in pasteable copy, `xianyu_listing.txt` contains zero emojis, puts the `<= 30`-char SEO search title on **Line 1 of the pasteable description** (zero `《》` or filler prefixes), uses competitive `1.99 / 3.99 / 9.90` SKU pricing with `包邮` reminder, avoids `24H自动秒发`/`网盘秒发` triggers, and all 7 asset paths + both publishing packs are delivered to the user.
