@@ -106,12 +106,18 @@ def main() -> None:
     mode.add_argument("--faces", metavar="角色", help="按 acting 标注输出该角色的表情拼版 .jpg")
     mode.add_argument("--preview", action="store_true", help="生成 360×640 审片版")
     parser.add_argument("--srt", type=Path)
+    parser.add_argument("--master", type=Path, help="同时导出无字幕母版 .mp4（需配合 --srt，单次渲染双出）")
     parser.add_argument("--font", type=Path)
     parser.add_argument("--mix", type=Path, help="附加音轨 JSON")
     args = parser.parse_args()
     suffix = ".jpg" if args.sheet or args.faces is not None else ".mp4"
     if args.output.exists() or args.output.suffix.lower() != suffix:
         parser.error(f"请指定一个新的 {suffix} 输出路径。")
+    if args.master is not None:
+        if not args.srt or args.sheet or args.faces is not None or args.preview:
+            parser.error("--master 仅可在正式输出时配合 --srt 使用。")
+        if args.master.exists() or args.master.suffix.lower() != ".mp4":
+            parser.error("请为 --master 指定一个新的 .mp4 输出路径。")
     try:
         seconds = duration(args.audio)
         data = json.loads(args.shots.read_text(encoding="utf-8"))

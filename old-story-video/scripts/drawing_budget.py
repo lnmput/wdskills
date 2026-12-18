@@ -29,10 +29,12 @@ def main():
     reserve.add_argument("purpose")
     reserve.add_argument("--count", type=int, default=1)
     reserve.add_argument("--reference", help="复杂动作的实拍参考来源与关键接触点")
+    reserve.add_argument("--parallel", action="store_true", help="锚点通过后允许与无冲突待检项并行登记")
     review = sub.add_parser("review")
     review.add_argument("result", choices=["pass","fail","excluded"])
     review.add_argument("note", help="放大位置、观察结果，或弃用原因及替代方案")
     review.add_argument("--image", type=Path, help="相对本期目录的图像路径")
+    review.add_argument("--index", type=int, help="并行登记时指定待检记录编号（从 1 开始）")
     sub.add_parser("status")
     args = parser.parse_args()
     with args.ledger.with_suffix(".lock").open("a") as lock:
@@ -46,6 +48,13 @@ def main():
             data = json.loads(args.ledger.read_text())
             item = outstanding(data)
             if args.op == "review":
+                if args.index is not None:
+                    if not 1 <= args.index <= len(data["requests"]):
+                        parser.error(f"无效记录编号：{args.index}")
+                    target = data["requests"][args.index - 1]
+                    if target.get("state") in ("pass", "excluded"):
+                        parser.error(f"记录 #{args.index} 已完成复核：{target.get('state')}")
+                    item = target
                 if not item or not args.note.strip():
                     parser.error("没有待检项或未填写具体记录")
                 if item.get("state") == "fail" and args.result != "excluded":
@@ -63,7 +72,10 @@ def main():
                 item.setdefault("history", []).append(dict(result=args.result,note=args.note))
                 item["state"] = args.result
             if args.op == "reserve":
-                if item:
+                failed = next((r for r in data['requests'] if r.get('state') == 'fail'), None)
+                if failed:
+                    parser.error("存在待弃用不合格图：" + failed['purpose'])
+                if item and not args.parallel:
                     parser.error("上一张尚未通过或明确弃用：" + item['purpose'])
                 from episode import voice
                 try:
@@ -78,9 +90,9 @@ def main():
             tmp = args.ledger.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2))
             tmp.replace(args.ledger)
-        pending = outstanding(data)
-        if pending:
-            print("待处理",pending["purpose"],pending.get("state","旧账未检"))
+        pending_items = [(idx, r) for idx, r in enumerate(data["requests"], 1) if r.get("state") not in ("pass", "excluded")]
+        for idx, pending in pending_items:
+            print(f"待处理 #{idx}", pending["purpose"], pending.get("state", "旧账未检"))
         print(f"已占用 {data['used']} / 已审 {data['plan']}，剩余 {max(0,data['plan']-data['used'])}")
 
 if __name__ == "__main__":

@@ -1,10 +1,13 @@
 """Full-source portrait camera, layered illustration, proof sheets and audio cues."""
+from concurrent.futures import ThreadPoolExecutor
+import errno
 import json
 import math
 import os
 from pathlib import Path
 import random
 import re
+import shutil
 import subprocess
 import tempfile
 from functools import lru_cache
@@ -68,7 +71,9 @@ def view_at(keys, t):
 @lru_cache(maxsize=6)
 def source(path, alpha=False):
     with Image.open(path) as im:
-        return ImageOps.exif_transpose(im).convert("RGBA" if alpha else "RGB")
+        out = ImageOps.exif_transpose(im).convert("RGBA" if alpha else "RGB")
+        out.load()
+        return out
 
 
 def crop(im, view, size, depth=1, centered=False):
@@ -313,33 +318,91 @@ def produce(args, data, seconds, camera):
         return
     size = (360, 640) if args.preview else (1080, 1920)
     caption = subtitles(args, size[0])
-    with tempfile.TemporaryDirectory(dir=args.output.parent) as folder:
-        output = Path(folder)/"render.mp4"
+    master = getattr(args, "master", None)
+    audio_args = soundtrack(args, seconds)
+    def open_encoder(target):
         cmd = ["ffmpeg", "-v", "error", "-nostdin", "-f", "rawvideo", "-pix_fmt", "rgb24",
                "-s", f"{size[0]}x{size[1]}", "-r", str(args.fps), "-i", "pipe:0",
-               *soundtrack(args, seconds), "-c:v", "libx264", "-preset", "veryfast",
+               *audio_args, "-c:v", "libx264", "-preset", "veryfast",
                "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "224k",
-               "-movflags", "+faststart", str(output)]
-        with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
-            previous = None
-            for i, s in enumerate(shots, 1):
-                if s["transition"] == "fade_black":
-                    previous = Image.new("RGB", size)
-                fixed = (len({k[1] for k in s["keys"]}) == 1 and not s["effects"]
-                         and all(a == b for _, _, (a, b) in s["layers"]))
-                still = paint(s, 0, size, args.fps) if fixed else None
-                for j in range(s["count"]):
-                    frame = still.copy() if fixed else paint(s, j, size, args.fps)
-                    if j < s["fade"]:
-                        frame = Image.blend(previous, frame, (j+1)/s["fade"])
-                    if j == s["count"]-1:
-                        previous = frame.copy()
-                    if s["captions"]:
-                        caption(frame, (s["start"]+j)/args.fps)
-                    proc.stdin.write(frame.tobytes())
-                print(f"已渲染 {i}/{len(shots)}", flush=True)
-            proc.stdin.close()
-            if proc.wait():
-                raise subprocess.CalledProcessError(proc.returncode, cmd)
-        os.link(output, args.output)
+               "-movflags", "+faststart", str(target)]
+        return cmd, subprocess.Popen(cmd, stdin=subprocess.PIPE)
+
+    def commit(src, dst):
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.link(src, dst)
+        except OSError as err:
+            if err.errno == errno.EXDEV:
+                shutil.move(str(src), str(dst))
+            else:
+                raise
+
+    with tempfile.TemporaryDirectory(dir=args.output.parent) as folder:
+        output = Path(folder)/"render.mp4"
+        master_tmp = Path(folder)/"master.mp4" if master else None
+        cmd, proc = open_encoder(output)
+        m_cmd, master_proc = open_encoder(master_tmp) if master_tmp else (None, None)
+        workers = min(os.cpu_count() or 4, 8)
+        chunk_size = 32
+        with proc, ThreadPoolExecutor(max_workers=workers) as pool:
+            try:
+                previous = None
+                for i, s in enumerate(shots, 1):
+                    if s["transition"] == "fade_black":
+                        previous = Image.new("RGB", size)
+                    fixed = (len({k[1] for k in s["keys"]}) == 1 and not s["effects"]
+                             and all(a == b for _, _, (a, b) in s["layers"]))
+                    still = paint(s, 0, size, args.fps) if fixed else None
+                    still_bytes = still.tobytes() if still is not None else None
+                    # Warm source cache before spawning parallel paint tasks
+                    if not fixed:
+                        source(s["image"])
+                        for lpath, _, _ in s["layers"]:
+                            source(lpath, True)
+                    for start_j in range(0, s["count"], chunk_size):
+                        end_j = min(s["count"], start_j+chunk_size)
+                        if fixed:
+                            batch = [None]*(end_j-start_j)
+                        else:
+                            batch = list(pool.map(lambda j, sh=s: paint(sh, j, size, args.fps),
+                                                  range(start_j, end_j)))
+                        for offset, j in enumerate(range(start_j, end_j)):
+                            need_fade = j < s["fade"]
+                            need_prev = j == s["count"]-1
+                            if fixed and not need_fade and not s["captions"]:
+                                if need_prev:
+                                    previous = still.copy()
+                                if master_proc:
+                                    master_proc.stdin.write(still_bytes)
+                                proc.stdin.write(still_bytes)
+                                continue
+                            frame = still.copy() if fixed else batch[offset]
+                            if need_fade:
+                                frame = Image.blend(previous, frame, (j+1)/s["fade"])
+                            if need_prev:
+                                previous = frame.copy()
+                            if master_proc:
+                                master_proc.stdin.write(frame.tobytes())
+                            if s["captions"]:
+                                caption(frame, (s["start"]+j)/args.fps)
+                            proc.stdin.write(frame.tobytes())
+                    print(f"已渲染 {i}/{len(shots)}", flush=True)
+                proc.stdin.close()
+                if master_proc:
+                    master_proc.stdin.close()
+                if proc.wait():
+                    raise subprocess.CalledProcessError(proc.returncode, cmd)
+                if master_proc and master_proc.wait():
+                    raise subprocess.CalledProcessError(master_proc.returncode, m_cmd)
+            except BaseException:
+                if master_proc:
+                    master_proc.kill()
+                    master_proc.wait()
+                raise
+        commit(output, args.output)
+        if master_tmp:
+            commit(master_tmp, master)
     print(args.output)
+    if master:
+        print(master)

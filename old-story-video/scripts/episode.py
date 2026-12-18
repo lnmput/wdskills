@@ -24,7 +24,14 @@ def voice(folder):
     meta = info(wav)
     require(any(s['codec_type']=='audio' for s in meta['streams']), '缺音轨')
     seconds = float(meta['format']['duration'])
-    require(check(folder/'字幕/完整字幕.srt', seconds), '语速或停顿未通过，停止出图和交付')
+    waiver_file = folder/'配音/语速放行.json'
+    if waiver_file.is_file():
+        waiver = json.loads(waiver_file.read_text(encoding='utf-8'))
+        reason = str(waiver.get('reason', '')).strip()
+        require(bool(reason), '语速放行说明为空')
+        print(f'已按用户放行跳过语速检查：{reason}')
+    else:
+        require(check(folder/'字幕/完整字幕.srt', seconds), '语速或停顿未通过，停止出图和交付')
     require(0 < seconds <= 90.05, '超过栏目默认 90 秒，先精简并审稿')
     return seconds
 
@@ -84,8 +91,9 @@ def register(name, index=INDEX):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action',choices=['init','voice','verify'])
+    parser.add_argument('action',choices=['init','voice','verify','waive-voice'])
     parser.add_argument('name', help='三位期号 空格 标题')
+    parser.add_argument('--reason', default='用户确认保留当前原速配音', help='waive-voice 时的放行说明')
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9]{3} [^/\n]+',args.name):
         parser.error('请填写如 007 包书皮')
@@ -99,6 +107,13 @@ def main():
         print(folder)
     elif args.action=='voice':
         print('原声检查通过',voice(folder))
+    elif args.action=='waive-voice':
+        require(folder.is_dir() and (folder/'配音').is_dir(), '请先初始化本期目录')
+        reason = args.reason.strip()
+        require(bool(reason), '请提供放行原因')
+        waiver_file = folder/'配音/语速放行.json'
+        waiver_file.write_text(json.dumps({'reason': reason}, ensure_ascii=False, indent=2), encoding='utf-8')
+        print('已记录语速放行', waiver_file)
     else:
         delivery(folder)
         if register(args.name):

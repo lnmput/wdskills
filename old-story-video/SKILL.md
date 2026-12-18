@@ -15,9 +15,19 @@ description: >-
 ## 按需制作
 
 - **写稿**只读[文案与审稿](references/draft.md)。常规 60–75 秒，最长 90 秒。新片和实质改稿必须先交完整文案、分镜及绘图预算，等明确通过后才可制作。仅选题、仅写稿到所需阶段即止。
-- **审定后或单独配音**用火山方舟 Seed Audio 1.5 + 山神庙男声。先运行 `python3 scripts/narrate.py` 离线预检，生成命令见[项目与声音](references/voice.md)。固定根目录 `/Users/yangzie/Documents/xhs/旧时光档案局/内容`。续做只查本期验收报告、预算和必要文件，不重置额度。禁止变速或补静音凑时长。
-- **原声检查与试听通过后**才读[绘图](references/art.md)。逐张登记、放大复核，禁止批量出图、自动重画或擅自超预算。
-- **合成和交付**读[成片验收](references/finish.md)。只改字幕、声音或剪辑时复用原图，无需重审未改稿件。verify 通过自动登记选题，绝不自动发布。
-- 需要命令示例时只取 README 对应小节。验收失败停止相关后续步骤，说明原因。
+- **审定后或单独配音**用火山方舟 Seed Audio 1.5 + 山神庙男声。先运行 `python3 scripts/narrate.py` 离线预检，生成命令见[项目与声音](references/voice.md)。固定根目录 `/Users/yangzie/Documents/xhs/旧时光档案局/内容`。续做只查本期验收报告、预算和必要文件，不重置额度。禁止变速或补静音凑时长。若用户明确接受当前原速配音，用 `python3 scripts/episode.py waive-voice "$NAME" --reason "..."` 登记放行。
+- **原声检查与试听通过后**才读[绘图](references/art.md)。先画并验收首张定妆/最难动作锚点图，再按预算用 `--parallel` 分批登记独立场景（每批 3–4 张，画图与看图优先委派 `flash` 子代理）；用 `scripts/qc_sheet.py` 拼质检图并由 `flash` 子代理返回文字审图结论，**原画和放大图不直接读入主对话**。题图与封面用 `scripts/make_title_cover.py` 本地排版。禁止批量抽卡、自动重画或擅自超预算。
+- **合成和交付**读[成片验收](references/finish.md)。直接运行 `scripts/build_episode.py` 一键自动拆字幕、生成默认 `shots.json`（常规 `acting: {}`）、排版题图封面、单次双出正式成片与无字幕母版，并输出 `抽帧质检.jpg`。`--preview` 与 `--faces` 仅按需使用。只改字幕、声音或剪辑时复用原图，无需重审未改稿件。verify 通过自动登记选题，绝不自动发布。
+- 需要命令示例时优先看下方速查表，不再预读 README 或脚本源码。验收失败停止相关后续步骤，说明原因。每期建议新开对话或先 `/compact`。
+
+## 省 Token 速查表（常规制作 5 步）
+
+```sh
+python3 scripts/episode.py init "$NAME" && python3 scripts/drawing_budget.py "$EP/预算.json" init 75 8
+python3 scripts/narrate.py "$NAME" --send   # 若用户确认保留超速原声：python3 scripts/episode.py waive-voice "$NAME"
+python3 scripts/drawing_budget.py "$EP/预算.json" reserve "镜头描述" --parallel && python3 scripts/qc_sheet.py "$EP/制作工程/qc_batch.jpg" "$EP/原画/"*.jpg
+python3 scripts/build_episode.py "$NAME" --line1 "第一行" --line2 "第二行"
+python3 scripts/episode.py verify "$NAME"
+```
 
 其他栏目按用户要求使用通用创作规则，不写入本栏目目录和清单。

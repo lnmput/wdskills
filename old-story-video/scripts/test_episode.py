@@ -84,5 +84,89 @@ class TestEpisode(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'交付目录'):
                 delivery(d)
 
+    def test_parallel_budget_and_voice_waiver(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            for name in ['配音','字幕']:
+                (d/name).mkdir()
+            with wave.open(str(d/'配音/旁白.wav'),'wb') as w:
+                w.setparams((1,2,8000,0,'NONE','NONE'))
+                w.writeframes(bytes(12*16000))
+            srt = d/'字幕/完整字幕.srt'
+            srt.write_text(FAST)
+            # Without waiver, voice() fails on FAST
+            with self.assertRaises(ValueError):
+                voice(d)
+            # With explicit waiver file, voice() passes and returns duration
+            (d/'配音/语速放行.json').write_text(json.dumps({'reason':'用户确认保留原速'}, ensure_ascii=False), encoding='utf-8')
+            self.assertAlmostEqual(voice(d), 12.0, places=2)
+
+            ledger = d/'预算.json'
+            def budget(*args):
+                return subprocess.run([sys.executable,str(Path(__file__).with_name('drawing_budget.py')),
+                    str(ledger),*args],capture_output=True).returncode
+            self.assertEqual(budget('init','60','3'),0)
+            self.assertEqual(budget('reserve','并行01'),0)
+            # Sequential reserve still blocked while pending
+            self.assertNotEqual(budget('reserve','未带parallel'),0)
+            # Parallel reserve succeeds
+            self.assertEqual(budget('reserve','并行02','--parallel'),0)
+            self.assertEqual(budget('reserve','并行03','--parallel'),0)
+            import shutil
+            shutil.copy(Path(__file__).resolve().parent.parent/'assets/title-001.png',d/'a.png')
+            shutil.copy(Path(__file__).resolve().parent.parent/'assets/title-001.png',d/'b.png')
+            # Review #2 first by index
+            self.assertEqual(budget('review','pass','核对第二张','--image','b.png','--index','2'),0)
+            # Reviewing already passed #2 must fail
+            self.assertNotEqual(budget('review','pass','重复','--image','b.png','--index','2'),0)
+            # Mark #1 fail; further --parallel reserves blocked (and budget 3/3)
+            self.assertEqual(budget('review','fail','测试失败','--image','a.png','--index','1'),0)
+            self.assertEqual(budget('review','excluded','弃用第一张','--index','1'),0)
+            self.assertEqual(budget('review','pass','核对第三张','--image','a.png','--index','3'),0)
+            self.assertEqual(json.loads(ledger.read_text())['used'],3)
+
+    def test_build_episode_and_qc_sheet(self):
+        from PIL import Image
+        import argparse
+        from build_episode import build_body_srt, build_shots_data, parse_srt
+        from qc_sheet import make_qc_sheet, TILE_W, TILE_H
+        from studio import subtitles
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            # 1. Test long-cue splitting matches studio.subtitles() 2-row constraint
+            full_srt = d / 'full.srt'
+            body_srt = d / 'body.srt'
+            full_srt.write_text(
+                "1\n00:00:00,000 --> 00:00:02,000\n旧时光档案局，第七份档案。\n\n"
+                "2\n00:00:02,500 --> 00:00:04,500\n家里第一台电视机。\n\n"
+                "3\n00:00:05,000 --> 00:00:12,000\n八十年代初，一台十二寸黑白电视要三四百块钱，普通职工一个月才挣三四十块呢。\n\n"
+                "4\n00:00:12,500 --> 00:00:15,000\n光有钱不够，还得有电视票。\n",
+                encoding='utf-8',
+            )
+            cues = build_body_srt(full_srt, body_srt)
+            self.assertGreaterEqual(len(cues), 3)
+            # Verify studio.subtitles accepts the generated SRT without raising
+            subtitles(argparse.Namespace(srt=body_srt, font=None), 1080)
+
+            # 2. Test auto shots.json generation
+            img1 = d / '01.jpg'
+            img2 = d / '02.jpg'
+            Image.new('RGB', (756, 1344), (120, 90, 70)).save(img1)
+            Image.new('RGB', (756, 1344), (70, 90, 120)).save(img2)
+            shots = build_shots_data('../原画/00_title.png', [img1, img2], parse_srt(full_srt), 16.0)
+            self.assertEqual(len(shots), 3)
+            self.assertIs(shots[0]['captions'], False)
+            self.assertEqual(shots[0]['camera']['type'], 'hold')
+            self.assertEqual(shots[1]['transition'], 'dissolve')
+            self.assertNotIn('end', shots[-1])
+
+            # 3. Test qc_sheet.py contact sheet creation & dimensions
+            qc_jpg = d / 'qc.jpg'
+            make_qc_sheet(qc_jpg, [img1, img2], cols=2)
+            self.assertTrue(qc_jpg.is_file())
+            with Image.open(qc_jpg) as out:
+                self.assertEqual(out.size, (2 * TILE_W, TILE_H))
+
 if __name__ == '__main__':
     unittest.main()
