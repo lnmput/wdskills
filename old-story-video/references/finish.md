@@ -12,7 +12,9 @@
 
 ## 6. 先拼版审片，再输出
 
-常规期数直接运行 `python3 scripts/build_episode.py "$NAME" --line1 "..." --line2 "..."` 即可自动完成：按 2 行字宽拆分 `正文字幕.srt`、排版 `00_title.png` 与 `封面_3比4.jpg`、按声音停顿点生成 `shots.json`（常规 `acting` 留 `{}` 即可，仅需 `--faces` 复核时再补填）、渲染 `--sheet`、单次双出正式成片与无字幕母版，并拼接 3 格 `抽帧质检.jpg`。
+先运行 `python3 scripts/build_episode.py "$NAME" --line1 "..." --line2 "..." --sheet-only` 排版题图和封面、生成拼版。审片通过后运行 `python3 scripts/build_episode.py "$NAME"`。每次正式构建都会重新渲染双版本并抽帧，全部成功后替换拼版、成片、母版和抽帧图。旧参数 `--force` 仍可用。
+
+正文字幕和镜头表默认保留。重配音后核对完整字幕与切点，按需加 `--overwrite-srt` 重新拆分、`--overwrite-shots` 重建镜头表，先备份手改内容。自动选图只取预算中通过复核且指纹相符的两位编号正文图，重复编号需手动指定镜头表。交付时每张正文图都须有通过记录。
 
 新作或重绘人物时，若需精细控制运镜或表情复核再手调 `shots.json` 与 `acting`、`--faces`。`--sheet` 与 `抽帧质检.jpg` 为常规必看项（可交 `flash` 子代理查看）；`--faces 角色名` 与 `--preview` 为按需项。发现跨情境表情雷同或穿帮时，先换用已有图或调整剪辑，确需重画按绘图预算规则执行。纯运镜、字幕或音频调整沿用旧镜头表。
 

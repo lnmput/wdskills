@@ -25,13 +25,14 @@ def voice(folder):
     require(any(s['codec_type']=='audio' for s in meta['streams']), '缺音轨')
     seconds = float(meta['format']['duration'])
     waiver_file = folder/'配音/语速放行.json'
+    srt = folder/'字幕/完整字幕.srt'
+    waived = False
     if waiver_file.is_file():
         waiver = json.loads(waiver_file.read_text(encoding='utf-8'))
-        reason = str(waiver.get('reason', '')).strip()
-        require(bool(reason), '语速放行说明为空')
-        print(f'已按用户放行跳过语速检查：{reason}')
-    else:
-        require(check(folder/'字幕/完整字幕.srt', seconds), '语速或停顿未通过，停止出图和交付')
+        waived = (bool(waiver.get('reason', '').strip()) and
+                  waiver.get('wav') == digest(wav) and waiver.get('srt') == digest(srt))
+        print('沿用本次语速放行' if waived else '放行记录不匹配，重新检查语速')
+    require(check(srt, seconds, waive_rate=waived), '语速或停顿未通过，停止出图和交付')
     require(0 < seconds <= 90.05, '超过栏目默认 90 秒，先精简并审稿')
     return seconds
 
@@ -50,12 +51,13 @@ def delivery(folder, root=ROOT):
     shots = json.loads((folder/'制作工程/shots.json').read_text())
     require(len(shots)>1 and shots[0].get('captions') is False and
             shots[0]['camera']['type']=='hold', '首镜需静止题图并关闭叠字')
-    for shot in shots:
+    for index, shot in enumerate(shots):
         image = (folder/'制作工程'/shot['image']).resolve()
         require(folder.resolve() in image.parents and image.is_file(), '素材不在交付目录 '+str(image))
         key = str(image.relative_to(folder.resolve()))
         content = digest(image)
         require(content not in blocked, '镜头使用已弃用图片 '+key)
+        require(index == 0 or key in passed, '正文图缺少通过记录 '+key)
         require(key not in passed or passed[key]==content, '已审原图被替换 '+key)
     cover = info(folder/'视频号发布/封面_3比4.jpg')['streams'][0]
     require((cover['width'],cover['height'])==(1080,1440),'封面尺寸错误')
@@ -112,7 +114,11 @@ def main():
         reason = args.reason.strip()
         require(bool(reason), '请提供放行原因')
         waiver_file = folder/'配音/语速放行.json'
-        waiver_file.write_text(json.dumps({'reason': reason}, ensure_ascii=False, indent=2), encoding='utf-8')
+        wav, srt = folder/'配音/旁白.wav', folder/'字幕/完整字幕.srt'
+        seconds = float(info(wav)['format']['duration'])
+        require(check(srt, seconds, waive_rate=True), '请先修正字幕或停顿')
+        record = {'reason': reason, 'wav': digest(wav), 'srt': digest(srt)}
+        waiver_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding='utf-8')
         print('已记录语速放行', waiver_file)
     else:
         delivery(folder)

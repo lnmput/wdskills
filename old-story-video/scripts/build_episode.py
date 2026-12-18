@@ -2,6 +2,8 @@
 """One-shot episode builder: auto-split SRT, typeset title/cover, auto-generate shots.json, dual-render, and 3-up spot check."""
 import argparse
 import json
+import os
+from drawing_budget import digest
 import re
 import subprocess
 import sys
@@ -116,18 +118,24 @@ def find_raw_title(folder: Path) -> Path | None:
 
 
 def find_body_images(folder: Path) -> list[Path]:
-    art_dir = folder / "原画"
-    imgs = []
-    for p in sorted(art_dir.iterdir()):
-        if not p.is_file():
+    requests = json.loads((folder / "预算.json").read_text())["requests"]
+    images = {}
+    blocked = {r.get("sha256") for r in requests if r.get("state") == "excluded"}
+    for row in requests:
+        if row.get("state") != "pass":
             continue
-        if p.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+        path = (folder / row["image"]).resolve()
+        if path.parent != (folder / "原画").resolve() or not re.match(r"^[0-9]{2}", path.stem):
             continue
-        if p.stem.startswith("00"):
+        number = path.stem[:2]
+        if number == "00":
             continue
-        if re.match(r"^\d{2}", p.stem):
-            imgs.append(p)
-    return imgs
+        if digest(path) != row["sha256"] or row["sha256"] in blocked:
+            raise ValueError(f"原画已替换或弃用：{path}")
+        if number in images:
+            raise ValueError(f"正文图编号重复：{number}，请手动指定 shots.json")
+        images[number] = path
+    return [images[k] for k in sorted(images)]
 
 
 def make_camera(idx: int, span: float) -> dict:
@@ -250,10 +258,14 @@ def main() -> None:
     parser.add_argument("--crop-y", type=int, default=260, help="3:4 封面裁切纵坐标")
     parser.add_argument("--fps", type=int, choices=(24, 30), default=24)
     parser.add_argument("--overwrite-shots", action="store_true")
-    parser.add_argument("--force", action="store_true", help="覆盖已有的拼版、成片与抽帧图")
+    parser.add_argument("--overwrite-srt", action="store_true", help="重新拆分并覆盖正文字幕")
+    parser.add_argument("--sheet-only", action="store_true", help="生成拼版后停下审片")
+    parser.add_argument("--force", action="store_true", help="兼容旧命令，默认已重新渲染")
     parser.add_argument("--skip-render", action="store_true", help="只准备字幕、题图和 shots.json，不渲染视频")
     args = parser.parse_args()
 
+    if not re.fullmatch(r"[0-9]{3} [^/\n]+", args.name):
+        parser.error("请填写如 007 包书皮")
     folder = ROOT / args.name
     if not folder.is_dir():
         raise SystemExit(f"目录不存在：{folder}")
@@ -268,8 +280,11 @@ def main() -> None:
         full_srt.parent.mkdir(parents=True, exist_ok=True)
         full_srt.write_text(raw_srt.read_text(encoding="utf-8"), encoding="utf-8")
     body_srt = folder / "字幕/正文字幕.srt"
-    body_cues = build_body_srt(full_srt, body_srt)
-    print(f"正文字幕已生成：{body_srt}（{len(body_cues)} 条，均 <=2 行）")
+    if args.overwrite_srt or not body_srt.exists():
+        body_cues = build_body_srt(full_srt, body_srt)
+        print(f"正文字幕已生成：{body_srt}（{len(body_cues)} 条）")
+    else:
+        print("保留已有正文字幕，需要重新拆分时加 --overwrite-srt")
 
     # 2. Typeset title card & 3:4 cover if raw image & lines provided
     raw_title = find_raw_title(folder)
@@ -304,23 +319,39 @@ def main() -> None:
     final_mp4 = folder / f"{ep_num}-正式成片.mp4"
     master_mp4 = folder / f"{ep_num}-无字幕母版.mp4"
     spot_jpg = folder / "制作工程/抽帧质检.jpg"
-    if args.force:
-        for p in (sheet_jpg, final_mp4, master_mp4, spot_jpg):
-            p.unlink(missing_ok=True)
-
-    render_py = str(SCRIPTS_DIR / "render_video.py")
-    if not sheet_jpg.exists():
-        subprocess.run([
-            sys.executable, render_py, str(shots_path), str(wav), str(sheet_jpg),
-            "--sheet", "--srt", str(body_srt), "--fps", str(args.fps),
-        ], check=True)
-    if not final_mp4.exists() and not master_mp4.exists():
-        subprocess.run([
-            sys.executable, render_py, str(shots_path), str(wav), str(final_mp4),
-            "--srt", str(body_srt), "--master", str(master_mp4), "--fps", str(args.fps),
-        ], check=True)
-    extract_spot_check(final_mp4, duration, spot_jpg)
+    render = [sys.executable, str(SCRIPTS_DIR / "render_video.py"), str(shots_path), str(wav)]
+    options = ["--srt", str(body_srt), "--fps", str(args.fps)]
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        stage = Path(tmp)
+        subprocess.run([*render, str(stage / sheet_jpg.name), "--sheet", *options], check=True)
+        if args.sheet_only:
+            (stage / sheet_jpg.name).replace(sheet_jpg)
+            print(sheet_jpg)
+            return
+        subprocess.run([*render, str(stage / final_mp4.name), *options,
+                        "--master", str(stage / master_mp4.name)], check=True)
+        extract_spot_check(stage / final_mp4.name, duration, stage / spot_jpg.name)
+        publish(stage, [sheet_jpg, final_mp4, master_mp4, spot_jpg])
     print(f"完成：{final_mp4} | {master_mp4} | {spot_jpg}")
+
+
+def publish(stage, targets):
+    # Keep the previous files linked until every replacement succeeds.
+    committed = []
+    try:
+        for target in targets:
+            backup = stage / ("old-" + target.name)
+            if target.exists():
+                os.link(target, backup)
+            (stage / target.name).replace(target)
+            committed.append((target, backup))
+    except BaseException:
+        for target, backup in reversed(committed):
+            if backup.exists():
+                backup.replace(target)
+            else:
+                target.unlink()
+        raise
 
 
 if __name__ == "__main__":

@@ -344,7 +344,7 @@ def produce(args, data, seconds, camera):
         cmd, proc = open_encoder(output)
         m_cmd, master_proc = open_encoder(master_tmp) if master_tmp else (None, None)
         workers = min(os.cpu_count() or 4, 8)
-        chunk_size = 32
+        chunk_size = workers
         with proc, ThreadPoolExecutor(max_workers=workers) as pool:
             try:
                 previous = None

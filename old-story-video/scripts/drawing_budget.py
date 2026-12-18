@@ -75,6 +75,8 @@ def main():
                 failed = next((r for r in data['requests'] if r.get('state') == 'fail'), None)
                 if failed:
                     parser.error("存在待弃用不合格图：" + failed['purpose'])
+                if args.parallel and not any(r.get('state') == 'pass' for r in data['requests']):
+                    parser.error("请先串行登记并通过首张锚点图")
                 if item and not args.parallel:
                     parser.error("上一张尚未通过或明确弃用：" + item['purpose'])
                 from episode import voice

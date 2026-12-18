@@ -1,5 +1,7 @@
 """Offline regression tests. No generation API, no writes to the channel."""
 import json
+from unittest.mock import patch
+import episode
 import subprocess
 import sys
 import tempfile
@@ -86,7 +88,8 @@ class TestEpisode(unittest.TestCase):
 
     def test_parallel_budget_and_voice_waiver(self):
         with tempfile.TemporaryDirectory() as tmp:
-            d = Path(tmp)
+            d = Path(tmp)/'007 测试'
+            d.mkdir()
             for name in ['配音','字幕']:
                 (d/name).mkdir()
             with wave.open(str(d/'配音/旁白.wav'),'wb') as w:
@@ -97,19 +100,35 @@ class TestEpisode(unittest.TestCase):
             # Without waiver, voice() fails on FAST
             with self.assertRaises(ValueError):
                 voice(d)
-            # With explicit waiver file, voice() passes and returns duration
-            (d/'配音/语速放行.json').write_text(json.dumps({'reason':'用户确认保留原速'}, ensure_ascii=False), encoding='utf-8')
+            with patch.object(episode, 'ROOT', d.parent), patch.object(sys, 'argv', ['episode','waive-voice',d.name]):
+                with self.assertRaises(ValueError):
+                    episode.main()  # short pause remains invalid
+                fast = FAST.replace('07,560','07,720')
+                srt.write_text(fast)
+                episode.main()
             self.assertAlmostEqual(voice(d), 12.0, places=2)
+            srt.write_text(fast + ' ')
+            with self.assertRaises(ValueError):
+                voice(d)
+            srt.write_text(fast)
+            wav = d/'配音/旁白.wav'
+            data = wav.read_bytes()
+            wav.write_bytes(data[:-1] + bytes([1]))
+            with self.assertRaises(ValueError):
+                voice(d)
+            wav.write_bytes(data)
 
             ledger = d/'预算.json'
             def budget(*args):
                 return subprocess.run([sys.executable,str(Path(__file__).with_name('drawing_budget.py')),
                     str(ledger),*args],capture_output=True).returncode
-            self.assertEqual(budget('init','60','3'),0)
+            self.assertEqual(budget('init','60','4'),0)
             self.assertEqual(budget('reserve','并行01'),0)
             # Sequential reserve still blocked while pending
             self.assertNotEqual(budget('reserve','未带parallel'),0)
-            # Parallel reserve succeeds
+            self.assertNotEqual(budget('reserve','抢跑','--parallel'),0)
+            (d/'anchor.png').write_bytes(b'anchor')
+            self.assertEqual(budget('review','pass','锚点通过','--image','anchor.png'),0)
             self.assertEqual(budget('reserve','并行02','--parallel'),0)
             self.assertEqual(budget('reserve','并行03','--parallel'),0)
             import shutil
@@ -119,10 +138,9 @@ class TestEpisode(unittest.TestCase):
             self.assertEqual(budget('review','pass','核对第二张','--image','b.png','--index','2'),0)
             # Reviewing already passed #2 must fail
             self.assertNotEqual(budget('review','pass','重复','--image','b.png','--index','2'),0)
-            # Mark #1 fail; further --parallel reserves blocked (and budget 3/3)
-            self.assertEqual(budget('review','fail','测试失败','--image','a.png','--index','1'),0)
-            self.assertEqual(budget('review','excluded','弃用第一张','--index','1'),0)
-            self.assertEqual(budget('review','pass','核对第三张','--image','a.png','--index','3'),0)
+            self.assertEqual(budget('review','fail','测试失败','--image','a.png','--index','3'),0)
+            self.assertNotEqual(budget('reserve','失败后抢跑','--parallel'),0)
+            self.assertEqual(budget('review','excluded','弃用第三张','--index','3'),0)
             self.assertEqual(json.loads(ledger.read_text())['used'],3)
 
     def test_build_episode_and_qc_sheet(self):

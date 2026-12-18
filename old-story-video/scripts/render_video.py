@@ -116,6 +116,8 @@ def main() -> None:
     if args.master is not None:
         if not args.srt or args.sheet or args.faces is not None or args.preview:
             parser.error("--master 仅可在正式输出时配合 --srt 使用。")
+        if args.master.resolve() == args.output.resolve():
+            parser.error("母版与正式成片必须使用不同路径。")
         if args.master.exists() or args.master.suffix.lower() != ".mp4":
             parser.error("请为 --master 指定一个新的 .mp4 输出路径。")
     try:
