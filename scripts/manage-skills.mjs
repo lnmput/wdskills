@@ -12,7 +12,7 @@ const codexRoot = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
 function parseArgs(argv) {
   const args = [...argv];
   const command = args.shift() || 'status';
-  let destinations = [path.join(codexRoot, 'skills'), path.join(repoRoot, '.agents', 'skills')];
+  let destinations = [path.join(codexRoot, 'skills'), path.join(os.homedir(), '.agents', 'skills')];
 
   while (args.length) {
     const flag = args.shift();
