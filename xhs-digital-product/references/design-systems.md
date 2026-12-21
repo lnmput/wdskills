@@ -58,7 +58,7 @@ For 幼小衔接 + 小学低年级单点专项一页纸（看图列式 / 排队�
 ```
 
 #### Track B Signature Reusable Components (PDF Pages 1, 3–5)
-0. **封面顶部页眉标签（Page 1）**：统一只保留极简的 `<div class="cover-badge">豌豆爸爸专项</div>`，不堆砌年份、序号或学科长副标题，保持版面干净利落。
+0. **封面顶部页眉标签（PDF Page 1 & 小红书 Slide 1 保持一致）**：统一只保留极简的 `豌豆爸爸专项`（`<div class="cover-badge">豌豆爸爸专项</div>` / `<div class="kicker">豌豆爸爸专项</div>`），不堆砌年份、序号或学科长副标题，保持版面干净利落、全套视觉统一。
 1. **家长 10 秒带学提示条** (compact 1-line tip inside header or section box):
    - e.g., `豌豆爸爸带学提示：做题前只问娃一句“问号在大括号上面还是下面？”，先圈问号再列式。`
 2. **底部 3 颗小星星涂色闯关区** (placed right above `.sheet-footer` on every practice page):
