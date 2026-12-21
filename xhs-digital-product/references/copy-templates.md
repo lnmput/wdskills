@@ -71,7 +71,9 @@ P3 <页名>：<1句简短说明>
   - **NO numbered report lists**: Avoid `📌` + `1️⃣2️⃣3️⃣4️⃣` + `小标题：说明` bullet walls; write in **4–5 short, natural conversational paragraphs** as if chatting with a friend at your desk.
   - **NO AI buzzwords or abstract jargon**: Ban `闭环`, `赋能`, `抓手`, `伪需求`, `物理隔离`, `最大干扰源`, `情绪自责`, `底层逻辑`, `颗粒度`. Replace with concrete daily details (`把效率App卸了`, `手机塞抽屉里`, `想起要拿快递`).
   - **NO symmetric AI aphorisms or cliché closings**: Ban `不是……而是……`, `等于把同一天重复活了365遍`, and generic `你平时……最难坚持的原因是什么？评论区聊聊～`. End with a casual, specific everyday question (`大家平时用纸质计划多一点，还是习惯用手机记？`).
-- **Sweet-spot length (240–360 Chinese chars)**: Short paragraphs, breathable mobile pacing, zero walls of text.
+- **Sweet-spot length**:
+  - Track A: **240–360 Chinese chars** (short breathable paragraphs).
+  - Track B（「豌豆爸爸」专项一页纸）: **100–180 Chinese chars** (3 ultra-crisp short paragraphs: 1-sentence real homework pain point → 1-sentence what's inside the 6 pages → 1-sentence note that the 2-page sample PDF is attached below + casual question). Because all teaching value is already on the 5 visual slides and native PDF, short captions read much more naturally and avoid AI fluff.
 - **Mandatory Dual Anti-AI-Tone Pass (`shuorenhua` + `lieflat-less-ai-tone`)**:
   1. First check `/Users/yangzie/Documents/xhs/.shuorenhua.md` (`## 不动` / `## 必改` / `## 语感样本`) and apply `shuorenhua` rules: cut empty warmups, outdated year tags (`2024新教材`), exaggeration (`干货满满`/`全网最全`/`省妈省爸`), and artificial human-like fillers (`说白了`/`老实说`).
   2. Then run `python3 /Users/yangzie/.agents/skills/lieflat-less-ai-tone/scripts/detect.py <post_copy.md>` automatically, fix any flagged A/B-level hits, and re-verify before delivering.
