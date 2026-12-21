@@ -98,7 +98,13 @@ P3 <页名>：<1句简短说明>
 #标签1 #标签2 #标签3 #标签4 #标签5
 
 === 运营配合建议（不要复制进正文） ===
-1. 发布时间：<结合赛道给出黄金发布时段，如晚 19:30-20:30 或早 07:45-08:15>
-2. 账号与实拍提醒：<如老号隐藏无关旧笔记 / 实拍加分建议>
-3. 评论区自然承接：<当读者主动问“求打印版/求模板”时的温和自然回复话术>
+1. 发布时间：<结合赛道给出黄金发布时段，如 Track B 家长陪学高峰：晚 19:30-21:00 或 周末上午 09:00-10:30>
+2. 原生文件附件（Track B 必做）：发笔记时直接点击小红书「添加文件」，上传同目录下的 `<真实中文产品名>_试看版.pdf`（2页免费试看），用真实下载量拉升自然推荐权重，无需在正文写任何引导领取词
+3. 评论区防截流与自然承接：及时删除评论区跟评发外部口令的第三方广告机器人；可置顶一条温和说明（介绍完整 6 页包含哪些题型），当家长主动问完整版时再自然回复
 ```
+
+### Track B（「豌豆爸爸」专项一页纸）Title & Voice Benchmark
+- **Title Formulas (14–22 Chinese chars, search keyword front-loaded + `｜` differentiator + 1–2 restrained emojis)**:
+  - Search-first: `一年级看图列式专项练习｜带画图示范` / `幼小衔接20以内分解组合｜每天1页可打印`
+  - Single-method hook: `一招搞定一年级看图列式🔥不再写反加减号` / `别再盲目刷卷子！看图列式吃透这6页就够`
+- **Voice**: Warm, calm, practical dad (`豌豆爸爸`) sharing a concrete study-desk moment with his kid — zero lecturing, zero anxiety selling, zero AI report bullets.

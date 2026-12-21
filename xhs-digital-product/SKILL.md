@@ -19,9 +19,16 @@ Classify the request into one track and choose a URL-safe output directory (`out
     - **Slide 1 Cover**: Use the permanent fixed photorealistic deep-walnut desk master (`/Users/yangzie/Documents/xhs/一页纸行动实验室/assets/cover_desk_walnut.jpg`, relative path `../../assets/cover_desk_walnut.jpg` from `内容/dayN/`) with bold white + warm-gold (`#FDE047`) headline in the top wood zone, and overlay the actual high-res A4 sheet onto the exact blank paper region (`left: 242.5px; top: 485px; width: 594px; height: 839px; mix-blend-mode: multiply; opacity: 0.93;`) so lighting blends authentically and every post maintains 100% consistent brand grid aesthetics.
     - **Slides 2–5 Inner Pages**: Warm paper editorial (`#F7F4EE` dot-grid paper, `#1C140E` espresso ink, `#B45309` warm amber & `#1D4ED8` cobalt accents).
   - **Xianyu Cover Theme (De-templated High-CTR Desk Paper Close-Up)**: Rotate distinct tactile paper/desk palettes per issue (e.g., warm cream dot-grid + coral red, mint graph paper + forest green, cool slate-blue + cobalt/orange, warm oat paper + burgundy) so consecutive listings NEVER look like cloned batch templates. Use an oversized `>= 80px` 2-line utility headline, 1–2 zoomed-in realistic A4 sheets with handwritten/highlighter details legible in mobile 2-column feeds, and a single clean bottom badge (`bottom >= 64px`). **NEVER** use black/yellow ad top banners, 3-box micro-text footers, or throttle-trigger words (`24H自动秒发`, `拍下秒发网盘`).
-- **Track B (小学一页纸启蒙 / 科学鸡娃)**:
-  - **Xiaohongshu Theme**: Study-Notes / Warm Educational Grid (`#FFFDF7` cream paper, rounded cards, Pinyin/four-line grids or inline SVG geometry diagrams, warm accent `#059669` forest green or `#EA580C` coral orange).
-  - **Xianyu Cover Theme (De-templated Parent-Friendly Close-Up)**: Rotate bright warm study-desk palettes per issue (warm cream + emerald green, soft sky-blue + coral orange, pale butter yellow + navy) with `>= 80px` searchable headline, zoomed-in actual worksheet excerpt (with penciled answers/checkmarks), and clean `电子版PDF · A4可打印 · 含分离答案` pill. **NEVER** use ad banners or `秒发网盘` triggers.
+- **Track B（「豌豆爸爸」· 幼小衔接 & 小学低年级单点专项一页纸）**:
+  - **Workspace Path**: `/Users/yangzie/Documents/xhs/豌豆爸爸/内容/dayN/`.
+  - **Single-Topic Specialization Rule (只做单点专项训练)**: NEVER bundle broad all-in-one exam reviews. Every issue focuses deeply on **ONE** high-search, high-pain-point topic (e.g., `看图列式`, `排队与“之间”`, `20以内凑十法`, `看图写拼音`, `大班趣味识字连线`, `10/20以内分解组合`) so parents find it via exact search terms, textbook-version conflicts stay near zero, and buyers naturally follow for the next专项.
+  - **Mandatory 2024+ New Curriculum Verification**: Before writing ANY elementary school questions (`一年级`–`六年级`), MUST verify the current **2024/2025 新课标人教版/部编版教材目录** via web search (e.g., Grade 1 Sem 1 人教版 math removed 《认识钟表》 and excludes 20以内退位减法/破十法). Explicitly label `2024新教材同步` where applicable.
+  - **Signature Brand Differentiators (豌豆爸爸标志)**:
+    - Standard 6-page layout: Page 1 (专项封面 + 3天轻打卡表) + Page 2 (贴墙一页纸口诀图解卡) + Pages 3–5 (梯度专项母题练：基础 → 易错变式 → 压轴综合) + Page 6 (独立分离答案与错因速查).
+    - Every practice page includes **visual scaffolding** (built-in `画图区` or Step-1 demo), a 1-line **「家长 10 秒带学提示」** (`家长只需问：...`), and a uniform bottom **「3 颗小星星涂色闯关区」** (做完涂1颗 / 全对涂2颗 / 不发脾气涂3颗).
+    - Always declare `<meta name="sample-pages" content="2-3">` in `product.html` so `build.mjs` automatically outputs `<真实中文产品名>_试看版.pdf` (2-page free sample for Xiaohongshu's native `文件` PDF attachment).
+  - **Xiaohongshu Theme (No-Printer Friendly)**: Warm cream study-notes grid (`#FFFDF7` / `#FEF9E7` echoing Pea Dad's cream-yellow & pea-green identity), rounded cards, inline SVG diagrams / 田字格 / 四线三格, fresh pea-green (`#15803D` / `#059669`) + coral-orange (`#EA580C`) accents, plus `Kaiti SC` red-pen annotations (`#DC2626`) and 1–2 pre-filled sample answers so parents immediately see how to use it.
+  - **Xianyu Cover Theme (De-templated Parent-Friendly Close-Up)**: Rotate bright warm study-desk palettes per issue (warm cream + pea green, soft sky-blue + coral orange, pale butter yellow + navy) with `>= 80px` searchable headline, zoomed-in actual worksheet excerpt (with penciled answers/checkmarks), and clean `电子版PDF · A4可打印 · 含分离答案` pill. **NEVER** use ad banners or `秒发网盘` triggers.
 
 Read [`references/design-systems.md`](references/design-systems.md) for the exact CSS tokens, A4 `.page` geometry, 5-slide `1080×1440` templates, and Xianyu `1080×1080` cover skeleton before writing HTML.
 
@@ -29,7 +36,7 @@ Read [`references/design-systems.md`](references/design-systems.md) for the exac
 
 ### Step 2: Generate Commercial A4 Printable PDF (`output/<slug>/product.html`)
 Write a single self-contained HTML file at `output/<slug>/product.html` designed strictly for A4 printing (`210mm × 297mm`) with zero external CDN, font, or image URLs:
-- Always declare `<meta name="pdf-filename" content="<简洁真实中文产品名>">` inside `<head>` of `product.html` (e.g., `一页纸日计划复盘`), so `build.mjs` automatically outputs `<真实中文产品名>.pdf` instead of generic `product.pdf`.
+- Always declare `<meta name="pdf-filename" content="<简洁真实中文产品名>">` inside `<head>` of `product.html` (e.g., `一年级数学看图列式专项一页纸`), so `build.mjs` automatically outputs `<真实中文产品名>.pdf` instead of generic `product.pdf`. For Track B, also include `<meta name="sample-pages" content="2-3">` so `build.mjs` automatically outputs `<真实中文产品名>_试看版.pdf` for Xiaohongshu's native `文件` PDF attachment.
 - Enforce `@page { size: A4; margin: 0; }` and fixed A4 `.page` containers (`width: 210mm; height: 297mm; padding: 16mm 15mm 18mm; page-break-after: always; overflow: hidden;` with `.page:last-child { page-break-after: auto; }`).
 - Use the Chinese-safe font stack: `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif`.
 - Build three required sections:
@@ -72,6 +79,7 @@ node <skill-dir>/scripts/build.mjs output/<slug>
 
 The script outputs into `output/<slug>/`:
 - `<真实中文产品名>.pdf` (A4 print-ready PDF, auto-named from `<meta name="pdf-filename">` or `<title>`)
+- `<真实中文产品名>_试看版.pdf` (auto-generated when `<meta name="sample-pages" content="2-3">` is set — for Xiaohongshu native `文件` attachment)
 - `xhs_slide_01.png`–`xhs_slide_05.png` (2x Retina `2160×2880`)
 - `xianyu_cover.png` (2x Retina `2160×2160`)
 

@@ -95,13 +95,17 @@ try {
     await pdfPage.goto(pathToFileURL(productHtml).href, { waitUntil: 'networkidle' });
     const pdfCheck = await detectOverflow(pdfPage, '.page', 'PDF .page');
     allWarnings.push(...pdfCheck.warnings);
-    const metaPdfName = await pdfPage.evaluate(() => {
-      const meta = document.querySelector('meta[name="pdf-filename"]');
-      if (meta && meta.content && meta.content.trim()) return meta.content.trim();
+    const metaInfo = await pdfPage.evaluate(() => {
+      const nameMeta = document.querySelector('meta[name="pdf-filename"]');
+      const sampleMeta = document.querySelector('meta[name="sample-pages"]');
       const title = (document.title || '').trim();
-      return title ? title.split(/[·|｜—\-]/)[0].trim() : '';
+      const fallbackName = title ? title.split(/[·|｜—\-]/)[0].trim() : '';
+      return {
+        pdfName: (nameMeta && nameMeta.content && nameMeta.content.trim()) || fallbackName,
+        samplePages: (sampleMeta && sampleMeta.content && sampleMeta.content.trim()) || ''
+      };
     });
-    const rawPdfName = (process.argv[3] || metaPdfName || 'product')
+    const rawPdfName = (process.argv[3] || metaInfo.pdfName || 'product')
       .replace(/\.pdf$/i, '')
       .replace(/[\\/:*?"<>|]/g, '')
       .trim() || 'product';
@@ -113,8 +117,22 @@ try {
       preferCSSPageSize: true,
       margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' }
     });
-    await pdfPage.close();
     summaryParts.push(`${pdfFilename} (${pdfCheck.count} 页)`);
+
+    // 若声明了 <meta name="sample-pages" content="2-3">，自动额外生成小红书原生「文件」免费试看版 PDF
+    if (metaInfo.samplePages) {
+      const sampleFilename = `${rawPdfName}_试看版.pdf`;
+      await pdfPage.pdf({
+        path: path.join(outDir, sampleFilename),
+        format: 'A4',
+        printBackground: true,
+        preferCSSPageSize: true,
+        pageRanges: metaInfo.samplePages,
+        margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' }
+      });
+      summaryParts.push(`${sampleFilename} (试看页 ${metaInfo.samplePages})`);
+    }
+    await pdfPage.close();
   }
 
   // 2. 渲染小红书 5 张 3:4 (1080x1440) 组图

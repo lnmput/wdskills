@@ -33,26 +33,56 @@ For 效率自律 / 超级个体 / 名著拆解:
 }
 ```
 
-### Track B — Study-Notes / Warm Educational Grid (Xiaohongshu & PDF)
-For 小学一页纸启蒙 / 科学鸡娃:
+### Track B — 「豌豆爸爸」单点专项一页纸 (Xiaohongshu & PDF)
+For 幼小衔接 + 小学低年级单点专项一页纸（看图列式 / 排队问题 / 凑十法 / 拼音识字 / 分解组合）:
 
 ```css
 :root {
-  --bg-slide: #FFFDF7;
-  --bg-print: #FFFFFF;
+  --bg-slide: #FFFDF5;          /* Warm cream paper echoing Pea Dad avatar */
+  --bg-print: #FFFFFF;          /* Pure white for B&W ink-saving home print */
   --surface: #FFFFFF;
-  --surface-subtle: #FEF9EC;
+  --surface-subtle: #FEF9E7;    /* Soft butter-cream highlight box */
   --ink: #1F2937;
   --ink-muted: #6B7280;
   --border: #D6D3D1;
   --border-soft: #E7E5E4;
-  /* Pick ONE accent: Forest Green (#059669) or Coral Orange (#EA580C) */
-  --accent: #059669;
-  --accent-soft: #ECFDF5;
+  /* Signature Pea Dad palette: Pea Green + Coral Orange + Red-Pen Kaiti */
+  --accent: #15803D;            /* Fresh Pea Green */
+  --accent-soft: #DCFCE7;
+  --coral: #EA580C;             /* Coral Orange emphasis */
+  --red-pen: #DC2626;           /* Teacher/Dad red-pen annotation */
   --radius: 14px;
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+  --font-hand: "Kaiti SC", "STKaiti", "KaiTi", serif;
 }
 ```
+
+#### Track B Signature Reusable Components (PDF Pages 3–5)
+1. **家长 10 秒带学提示条** (compact 1-line tip inside header or section box):
+   - e.g., `豌豆爸爸带学提示：做题前只问娃一句“问号在大括号上面还是下面？”，先圈问号再列式。`
+2. **底部 3 颗小星星涂色闯关区** (placed right above `.sheet-footer` on every practice page):
+   ```html
+   <div class="star-bar">
+     <span>⭐ 闯关涂星星：</span>
+     <span>☆ 独立做完（涂1颗）</span>
+     <span>☆ 全部做对（涂2颗）</span>
+     <span>☆ 全程不发脾气（涂3颗）</span>
+   </div>
+   ```
+   ```css
+   .star-bar {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     border: 1.2px dashed #4B5563;
+     border-radius: 2mm;
+     padding: 2mm 4mm;
+     margin-top: 2.5mm;
+     font-size: 8.8pt;
+     font-weight: 700;
+     color: #1F2937;
+   }
+   ```
 
 ## 2. A4 Printable PDF Skeleton (`product.html`)
 
