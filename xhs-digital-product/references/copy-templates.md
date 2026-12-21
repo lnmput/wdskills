@@ -72,7 +72,9 @@ P3 <页名>：<1句简短说明>
   - **NO AI buzzwords or abstract jargon**: Ban `闭环`, `赋能`, `抓手`, `伪需求`, `物理隔离`, `最大干扰源`, `情绪自责`, `底层逻辑`, `颗粒度`. Replace with concrete daily details (`把效率App卸了`, `手机塞抽屉里`, `想起要拿快递`).
   - **NO symmetric AI aphorisms or cliché closings**: Ban `不是……而是……`, `等于把同一天重复活了365遍`, and generic `你平时……最难坚持的原因是什么？评论区聊聊～`. End with a casual, specific everyday question (`大家平时用纸质计划多一点，还是习惯用手机记？`).
 - **Sweet-spot length (240–360 Chinese chars)**: Short paragraphs, breathable mobile pacing, zero walls of text.
-- **Mandatory Auto Check (Mode A)**: Always run `python3 /Users/yangzie/.agents/skills/lieflat-less-ai-tone/scripts/detect.py <post_copy.md>` on every drafted Xiaohongshu post, automatically fix any flagged A/B-level or semantic AI-tone hits, and re-verify before delivering to the user.
+- **Mandatory Dual Anti-AI-Tone Pass (`shuorenhua` + `lieflat-less-ai-tone`)**:
+  1. First check `/Users/yangzie/Documents/xhs/.shuorenhua.md` (`## 不动` / `## 必改` / `## 语感样本`) and apply `shuorenhua` rules: cut empty warmups, outdated year tags (`2024新教材`), exaggeration (`干货满满`/`全网最全`/`省妈省爸`), and artificial human-like fillers (`说白了`/`老实说`).
+  2. Then run `python3 /Users/yangzie/.agents/skills/lieflat-less-ai-tone/scripts/detect.py <post_copy.md>` automatically, fix any flagged A/B-level hits, and re-verify before delivering.
 
 ### Wrong vs. Right (Xiaohongshu)
 - WRONG (AI Report + Inducement): `📌 一页纸的4个核心闭环：1️⃣ 砍掉80%伪需求 2️⃣ 物理隔离干扰源... 想要高清PDF评论区扣【复盘】！`
