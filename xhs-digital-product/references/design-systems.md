@@ -57,7 +57,8 @@ For 幼小衔接 + 小学低年级单点专项一页纸（看图列式 / 排队�
 }
 ```
 
-#### Track B Signature Reusable Components (PDF Pages 3–5)
+#### Track B Signature Reusable Components (PDF Pages 1, 3–5)
+0. **封面顶部页眉标签（Page 1）**：统一只保留极简的 `<div class="cover-badge">豌豆爸爸专项</div>`，不堆砌年份、序号或学科长副标题，保持版面干净利落。
 1. **家长 10 秒带学提示条** (compact 1-line tip inside header or section box):
    - e.g., `豌豆爸爸带学提示：做题前只问娃一句“问号在大括号上面还是下面？”，先圈问号再列式。`
 2. **底部 3 颗小星星涂色闯关区** (placed right above `.sheet-footer` on every practice page):
@@ -150,7 +151,9 @@ body {
 ```
 
 ### Print-Friendly Rules
-- Keep backgrounds light (`#FFFFFF` or subtle tints) so home B&W laser/inkjet printers render cleanly without wasting toner.
+- Keep page backgrounds pure `#FFFFFF`; for Track B («豌豆爸爸»), use a **light-color print-safe palette** (fresh Pea Green `#15803D`, Coral Orange `#EA580C`, Soft Red `#DC2626` for high-contrast borders/accents/question marks + ultra-light tints `#FEF9E7` / `#DCFCE7` / `#FFEDD5` + light SVG fills `#86EFAC` / `#FEF08A` with dark strokes) so it looks bright and kid-friendly on mobile/iPad/color print AND stays 100% crisp and ink-saving on home B&W printers.
+- **Uniform Rounded Borders Only**: NEVER mix a thick single-side border (`border-top` / `border-left`) with thin borders on a `border-radius` card (it causes ugly tapered half-round corner caps); always use uniform 4-side borders (`1.4px–1.6px`) on rounded cards.
+- **Zero Orphan-Wrapping in Page Headers (页眉严格单行防孤字)**: Keep every `.sheet-title` concise (`<= 17` Chinese chars, `font-size: 14.5pt`, `white-space: nowrap;`) and move parenthetical details like `共 6 题` / `建议贴书桌` into `.sheet-sub`. Give `.meta-line` and each `.meta-item` `flex-shrink: 0; white-space: nowrap;` with compact `.meta-blank { width: 11mm; }` so neither the title nor `用时：___分` / `答对：___/6` ever wraps onto 2 lines.
 - Separate the Answer Key (Track B) or 30-Day Review & Sign-Off (Track A) onto the final `.page` so learners cannot accidentally see answers while practicing.
 - Leave `>= 10mm` row height for handwritten tables and `>= 18mm` bottom margin so page footers never collide with content.
 
