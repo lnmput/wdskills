@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 from functools import lru_cache
 
+from caption_style import subtitle_font, clean, overlay_renderer
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 CURVES = {
@@ -182,8 +183,12 @@ def paint(s, j, size, fps):
 def subtitles(args, width):
     if not args.srt:
         return lambda frame, t: None
-    font = ImageFont.truetype(str(args.font or "/System/Library/Fonts/STHeiti Medium.ttc"),
-                              round(width*.056))
+    font = subtitle_font(width, args.font)
+    sidecar = Path(args.srt).with_name('字幕重点词.json')
+    words = json.loads(sidecar.read_text(encoding='utf8')) if sidecar.exists() else []
+    if not isinstance(words, list) or any(not isinstance(w, str) or not w for w in words):
+        raise ValueError('字幕重点词.json 应为非空词语组成的数组')
+    paint = overlay_renderer(width, font, words)
     def stamp(code):
         h, m, s = code.replace(",", ".").split(":")
         return 3600*int(h)+60*int(m)+float(s)
@@ -199,13 +204,20 @@ def subtitles(args, width):
             raise ValueError("字幕时间重叠或无效")
         rows = []
         for line in lines[1:]:
-            row = ""
-            for char in line.strip():
-                if font.getlength(row+char) > width*.82:
-                    rows.append(row)
-                    row = ""
-                row += char
-            rows.append(row)
+            text = clean(line)
+            if not text:
+                continue
+            def fits(part):
+                return len(part) <= 12 and font.getlength(part) <= width*.92
+            if fits(text):
+                rows.append(text)
+                continue
+            breaks = [i for i in range(1,len(text))
+                      if fits(text[:i]) and fits(text[i:]) and text[i] not in "！？!?"]
+            if not breaks:
+                raise ValueError(f"请拆分 {start}s 处字幕，超过两行")
+            at = min(breaks, key=lambda i:abs(2*i-len(text)))
+            rows.extend([text[:at],text[at:]])
         if len(rows) > 2:
             raise ValueError(f"请拆分 {start}s 处字幕，超过两行")
         cues.append((start, end, rows))
@@ -213,12 +225,9 @@ def subtitles(args, width):
     def draw(frame, t):
         for a, b, rows in cues:
             if a <= t < b:
-                pen = ImageDraw.Draw(frame)
-                for i, row in enumerate(reversed(rows)):
-                    pen.text((width*.5, frame.height*.82-i*width*.076), row, font=font,
-                             anchor="mm", fill="#fff7e6", stroke_width=max(1, round(width/300)),
-                             stroke_fill="#262422")
-                break
+                paint(frame, rows)
+                return
+        paint(frame, ())
     return draw
 
 

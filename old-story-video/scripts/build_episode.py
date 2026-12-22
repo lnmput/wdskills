@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from drawing_budget import digest
+from caption_style import subtitle_font, clean as display_text
 from opening import has_intro, check_opening
 import re
 import subprocess
@@ -14,7 +15,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path("/Users/yangzie/Documents/xhs/旧时光档案局/内容")
 SCRIPTS_DIR = Path(__file__).resolve().parent
-FONT_DEFAULT = "/System/Library/Fonts/STHeiti Medium.ttc"
 PUNCT = set("，。！？；：、")
 
 
@@ -49,34 +49,21 @@ def parse_srt(path: Path) -> list[tuple[float, float, str]]:
     return cues
 
 
-def wrap_rows(text: str, font: ImageFont.ImageFont, width: int = 1080) -> list[str]:
-    rows = []
-    for line in text.splitlines():
-        row = ""
-        for ch in line.strip():
-            if font.getlength(row + ch) > width * 0.82:
-                rows.append(row)
-                row = ""
-            row += ch
-        rows.append(row)
-    return rows
-
-
 def load_sub_font(width: int = 1080) -> ImageFont.ImageFont:
-    size = round(width * 0.056)
-    if Path(FONT_DEFAULT).is_file():
-        return ImageFont.truetype(FONT_DEFAULT, size)
-    return ImageFont.load_default(size=size)
+    return subtitle_font(width)
 
 
 def split_long_cue(
     start: float, end: float, text: str, font: ImageFont.ImageFont, width: int = 1080
 ) -> list[tuple[float, float, str]]:
     clean = "".join(line.strip() for line in text.splitlines() if line.strip())
-    if len(wrap_rows(clean, font, width)) <= 2 or len(clean) < 4 or end - start < 0.25:
+    visible = display_text(clean)
+    if (len(visible) <= 12 and font.getlength(visible) <= width*.92) or end-start < 1.6:
         return [(start, end, clean)]
     mid_idx = len(clean) / 2
     candidates = [i + 1 for i, ch in enumerate(clean[:-2]) if ch in PUNCT and i + 1 >= 2]
+    if not candidates and len(visible) <= 24:
+        return [(start, end, clean)]
     if candidates:
         split_at = min(candidates, key=lambda idx: abs(idx - mid_idx))
     else:
