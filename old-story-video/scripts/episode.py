@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 from check_pace import check
+from opening import check_opening, check_title_frames, has_intro
 from drawing_budget import outstanding, digest
 
 ROOT = Path('/Users/yangzie/Documents/xhs/旧时光档案局/内容')
@@ -49,8 +50,10 @@ def delivery(folder, root=ROOT):
     blocked = {r.get('sha256') for r in budget['requests'] if r.get('state')=='excluded'}
     passed = {r['image']:r['sha256'] for r in budget['requests'] if r.get('state')=='pass'}
     shots = json.loads((folder/'制作工程/shots.json').read_text())
-    require(len(shots)>1 and shots[0].get('captions') is False and
-            shots[0]['camera']['type']=='hold', '首镜需静止题图并关闭叠字')
+    first_line = (folder/'字幕/完整字幕.srt').read_text(encoding='utf-8-sig').strip().splitlines()[2]
+    title = check_opening(folder, shots, has_intro(first_line))
+    if digest(title) in passed.values():
+        raise ValueError('题图与已登记的无字原画完全相同')
     for index, shot in enumerate(shots):
         image = (folder/'制作工程'/shot['image']).resolve()
         require(folder.resolve() in image.parents and image.is_file(), '素材不在交付目录 '+str(image))
@@ -63,6 +66,7 @@ def delivery(folder, root=ROOT):
     require((cover['width'],cover['height'])==(1080,1440),'封面尺寸错误')
     for kind in ['正式成片','无字幕母版']:
         path = folder/f'{episode}-{kind}.mp4'
+        check_title_frames(path, title, shots[0]["end"])
         meta = info(path)
         streams = {s['codec_type']:s for s in meta['streams']}
         video, audio = streams['video'], streams['audio']

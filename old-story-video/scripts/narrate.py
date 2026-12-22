@@ -31,8 +31,8 @@ def run(name, send=False, root=ROOT):
     if any(f.exists() for f in (wav, raw, full)):
         raise SystemExit("已有音轨或字幕，先检查复用，禁止重复提交。")
     text = script.read_text(encoding='utf-8')
-    if not all(tag in text for tag in ('[整体要求]', '[Speakers]', '[Timeline]', '旧时光档案局')):
-        raise SystemExit("请检查已审声音脚本三段格式与栏目报幕")
+    if not all(tag in text for tag in ('[整体要求]', '[Speakers]', '[Timeline]')):
+        raise SystemExit("请检查已审声音脚本三段格式")
     if not full.parent.is_dir() or not wav.parent.is_dir():
         raise SystemExit("请先初始化本期目录")
     if not send:

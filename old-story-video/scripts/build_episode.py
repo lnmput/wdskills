@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from drawing_budget import digest
+from opening import has_intro, check_opening
 import re
 import subprocess
 import sys
@@ -94,9 +95,9 @@ def split_long_cue(
 
 def build_body_srt(full_srt: Path, out_srt: Path, width: int = 1080) -> list[tuple[float, float, str]]:
     all_cues = parse_srt(full_srt)
-    if len(all_cues) <= 2:
+    if not all_cues or (has_intro(all_cues[0][2]) and len(all_cues) <= 2):
         raise ValueError("完整字幕少于 3 条，无法拆出正文。")
-    body_raw = all_cues[2:]
+    body_raw = all_cues[2:] if has_intro(all_cues[0][2]) else all_cues
     font = load_sub_font(width)
     out_cues: list[tuple[float, float, str]] = []
     for s, e, txt in body_raw:
@@ -160,7 +161,12 @@ def build_shots_data(
 ) -> list[dict]:
     if not body_images:
         raise ValueError("原画目录中未找到编号正文图（如 01.jpg）。")
-    if len(full_cues) >= 3:
+    legacy = bool(full_cues and has_intro(full_cues[0][2]))
+    if not legacy:
+        shot1_end = min(3.0, duration * .45)
+        if full_cues and 2.5 <= full_cues[0][1] <= 3.5 and duration >= 6:
+            shot1_end = full_cues[0][1]
+    elif len(full_cues) >= 3:
         gap_mid = (full_cues[1][1] + full_cues[2][0]) / 2
         if full_cues[2][0] - full_cues[1][1] >= 0.45:
             shot1_end = round(max(full_cues[1][1] + 0.35, min(full_cues[2][0] - 0.1, gap_mid)), 2)
@@ -171,7 +177,7 @@ def build_shots_data(
     else:
         shot1_end = round(min(duration * 0.2, 5.0), 2)
 
-    body_cues = full_cues[2:]
+    body_cues = [cue for cue in full_cues if cue[0] >= shot1_end]
     n = len(body_images)
     cuts: list[float] = []
     if len(body_cues) >= n and n > 1:
@@ -191,7 +197,7 @@ def build_shots_data(
         "image": title_rel,
         "end": shot1_end,
         "captions": False,
-        "intent": "片头静止题图，配旁白报幕与标题",
+        "intent": "片头静止题图，原声同步开始",
         "camera": {"type": "hold", "from": [1, 0.5, 0.5]},
         "acting": {},
     }]
@@ -312,6 +318,8 @@ def main() -> None:
         shots_path.write_text(json.dumps(shots_data, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"镜头表已生成：{shots_path}（{len(shots_data)} 镜）")
 
+    cues = parse_srt(full_srt)
+    check_opening(folder, json.loads(shots_path.read_text()), has_intro(cues[0][2]))
     if args.skip_render:
         return
 

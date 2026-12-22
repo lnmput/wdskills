@@ -22,6 +22,25 @@ class BuildTests(unittest.TestCase):
                 builder.publish(stage, [root/'final', root/'missing'])
             self.assertEqual((root/'final').read_bytes(), b'old')
 
+    def test_direct_opening(self):
+        from opening import check_opening
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder/'原画').mkdir()
+            (folder/'制作工程').mkdir()
+            Image.new('RGB', (1080,1920)).save(folder/'原画/00_title.png')
+            full = folder/'full.srt'
+            full.write_text('1\n00:00:00,000 --> 00:00:03,450\n一九二九不出手\n\n'
+                            '2\n00:00:03,690 --> 00:00:06,230\n你还记得吗\n')
+            cues = builder.build_body_srt(full, folder/'body.srt')
+            self.assertEqual(len(cues), 2)
+            shots = builder.build_shots_data('../原画/00_title.png',[Path('01.jpg')],cues,7)
+            self.assertEqual(shots[0]['end'],3.45)
+            check_opening(folder, shots)
+            for change in [dict(image='../原画/00_raw.jpg'),dict(end=.167),dict(captions=True)]:
+                with self.assertRaises(ValueError):
+                    check_opening(folder, [dict(shots[0], **change),shots[1]])
+
     def test_rebuild(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -32,7 +51,7 @@ class BuildTests(unittest.TestCase):
                 wav.setparams((1,2,8000,0,'NONE','NONE'))
                 wav.writeframes(bytes(32000))
             (folder/'字幕/完整字幕.srt').write_text(
-                '1\n00:00:00,000 --> 00:00:00,400\n栏目\n\n'
+                '1\n00:00:00,000 --> 00:00:00,400\n旧时光档案局\n\n'
                 '2\n00:00:00,400 --> 00:00:00,800\n题目\n\n'
                 '3\n00:00:01,000 --> 00:00:02,000\n正文\n')
             img = folder/'原画/01.png'
