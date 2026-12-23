@@ -20,6 +20,7 @@ description: Produce high-resonance WeChat Official Account articles, conflict-d
     - `正文.md`（成稿 Markdown）
     - `公众号排版.html`（公众号一键复制内联 CSS 排版页）
     - `标题与摘要.md`（主标题、备选标题、公众号摘要 + **作者号评论区置顶引导语**）
+    - `封面建议与提示词.md`（封面构图思路 + **2 套可直接复制到外部平台如即梦/豆包/MJ/GPT 生图的完整中文指令**）
     - `封面-235x1.jpg`（精确 `1344×572` 2.35:1 公众号封面图；多方案时加 `封面A-...` / `封面B-...`）
 
 ---
@@ -56,20 +57,24 @@ description: Produce high-resonance WeChat Official Account articles, conflict-d
 - 保存 `正文.md` 和 `标题与摘要.md` 到目标单期目录。
 - **Completion Criterion**: `正文.md` 经逐段自检确认无禁词、无未核实事实、无鸡汤说教，且结尾带有明确可回复的互动钩子。
 
-### Step 4: 生成高点击 2.35:1 封面图（双尺寸安全区）
-- 读取 [`references/brand-and-visuals.md`](references/brand-and-visuals.md) 中的封面规范。
+### Step 4: 输出封面建议与外部生图指令 + 生成 2.35:1 封面图（双尺寸安全区）
+- 读取 [`references/brand-and-visuals.md`](references/brand-and-visuals.md) 中的封面规范与外平台提示词模板。
+- **必做前置产出**：先在目标单期目录生成 [`封面建议与提示词.md`](references/brand-and-visuals.md)，包含：
+  1. **封面视觉策略建议**（冲突核心、人物/道具选择、1:1 居中安全区要点）；
+  2. **2 套可直接复制交给外部生图平台（即梦 / 豆包 / Midjourney / GPT Image 等）的完整中文生图指令**（方案 1 为「左右冲突对峙 + 居中大字提问」海报风，方案 2 为「强隐喻静物 / 强情绪特写」杂志风），方便用户随时切换外部工具出图；
+  3. **出图自检 2 条标准**（文字零错字、1:1 居中裁切不切字不切脸）。
 - **核心避坑（血泪教训）**：
   - **严禁默认使用复古撕纸拼贴风**（信息流审美疲劳，冷启动点击极差）；
   - **严禁生成空荡荡、无冲突的空镜图**（如没有人物与故事张力的空店铺/空桌子，像免费图库，读者看都不想看）。
 - **两大高点击封面范式**（优先范式一）：
   1. **「左右冲突对峙 + 居中大字提问」电影海报风（主推）**：左/右分别放置故事冲突双方的人物或强符号道具（自带真实情绪与细节），中间 **36%～42% 安全宽度内** 用高对比粗黑体（白+黄等）写 **6～10 字核心大字提问**（如 `生育成本 / 谁来买单？`）。既保证 2.35:1 大图故事拉满，又保证 1:1 分享小图居中刚好框住清晰大字。
   2. **「强视觉隐喻 / 强情绪特写」无字风**：如《经济学人》式失衡天平概念静物，或高辨识度单品/人物强情绪抓拍。
-- 用 `image-generator` 生成 16:9 原图后，运行 [`scripts/crop_cover_235.py`](scripts/crop_cover_235.py) 裁为精确 **2.35:1（1344×572）**：
+- 除非用户明确说“只要提示词不用你画”，否则同步调用 `image-generator` 生成 16:9 原图，并用 [`scripts/crop_cover_235.py`](scripts/crop_cover_235.py) 裁为精确 **2.35:1（1344×572）**：
   ```bash
   python3 /Users/yangzie/www/wdskills/wechat-jiuan-editorial/scripts/crop_cover_235.py <原图路径> /Users/yangzie/Documents/xhs/公众号-杨子鳄鱼/<NN>-<中文短题>/封面-235x1.jpg --bias 0.55
   ```
 - 使用 `read_file` **目视检查原图与裁切图**，确认文字无错字、人物头部/核心道具未被切边、中间 1:1 安全区清晰有冲击力。
-- **Completion Criterion**: `封面-235x1.jpg` 已保存至目标单期目录并通过目视验收。
+- **Completion Criterion**: `封面建议与提示词.md` 与 `封面-235x1.jpg`（若需生图）均已保存至目标单期目录并通过目视验收。
 
 ### Step 5: 渲染公众号一键复制内联 HTML
 - 运行 [`scripts/render_wechat_html.py`](scripts/render_wechat_html.py)，将 `正文.md` 自动渲染为「杨子鳄鱼」深森绿视觉体系的一键复制 `公众号排版.html`（支持段落、小标题、`>` 强调引文卡、`- ` 暖灰要点/评论卡、`**重点加粗**`、`▽` 结尾互动框）：
