@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 STRONG_RE = re.compile(r"\*\*(.+?)\*\*")
+IMAGE_RE = re.compile(r"^!\[(.*?)\]\((.+?)\)$")
 
 
 def format_inline(text: str, accent: bool = False) -> str:
@@ -92,6 +93,27 @@ def markdown_to_wechat_blocks(md_text: str) -> tuple[str, list[str]]:
         if line.startswith("# "):
             flush_all()
             title = line[2:].strip()
+            continue
+        img_match = IMAGE_RE.match(line)
+        if img_match:
+            flush_all()
+            alt_text, img_src = img_match.group(1).strip(), img_match.group(2).strip()
+            safe_src = html.escape(img_src, quote=True)
+            safe_alt = html.escape(alt_text, quote=True)
+            caption_html = (
+                f'\n        <p style="margin: 8px 0 0 0; font-size: 13px; color: #7A827E; '
+                f'text-align: center; line-height: 1.5;">{safe_alt}</p>'
+                if alt_text
+                else ""
+            )
+            blocks.append(
+                '      <section style="margin: 22px 0 24px 0; text-align: center;">\n'
+                f'        <img src="{safe_src}" alt="{safe_alt}" '
+                'style="display: block; width: 100%; max-width: 100%; height: auto; '
+                'border-radius: 6px; margin: 0 auto;">'
+                f"{caption_html}\n"
+                "      </section>"
+            )
             continue
         if line.startswith("## ") or line.startswith("### "):
             flush_all()
