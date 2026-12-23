@@ -222,7 +222,7 @@ body {
 | `xhs_slide_02.png` | Before vs. After | 2-Column Comparison | Left: "以前 (混乱/假性勤奋)" muted card; Right: "现在 (一页纸清晰执行)" accented card + bottom insight bar |
 | `xhs_slide_03.png` | Zero-Barrier Method | Balanced (3 Steps) | Numbered 3-step actionable breakdown anyone can draw on a plain A4 sheet |
 | `xhs_slide_04.png` | Filled Walkthrough | Dense Preview | Concrete filled-out example / schedule / worksheet excerpt worth zooming in & bookmarking |
-| `xhs_slide_05.png` | Pitfalls & Natural Ending | Checklist + Open Question | 3 common beginner pitfalls + warm zero-inducement open question inviting comment discussion (NO like/save/keyword CTA) |
+| `xhs_slide_05.png` | Pitfalls & Natural Ending | Checklist + Open Question | 3 common beginner pitfalls + (Track B: explicitly state「附独立参考答案，打印后可单独抽走给家长对照」— NO 下期预告) + warm zero-inducement open question inviting comment discussion (NO like/save/keyword CTA) |
 
 ## 4. Xianyu 1:1 Marketplace Cover Skeleton (`xianyu.html`)
 

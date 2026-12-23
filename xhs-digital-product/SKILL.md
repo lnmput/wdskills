@@ -37,8 +37,14 @@ Read [`references/design-systems.md`](references/design-systems.md) for the exac
 
 *Completion Criterion*: Track (A or B), dual-platform color tokens, `output/<slug>/` path, and PDF page outline (Cover + Core Pages + Final Answer/Reflection Page) are determined.
 
-### Step 2: Generate Commercial A4 Printable PDF (`output/<slug>/product.html`)
-Write a single self-contained HTML file at `output/<slug>/product.html` designed strictly for A4 printing (`210mm × 297mm`) with zero external CDN, font, or image URLs:
+### Step 2: Generate Commercial A4 Printable PDF (`output/<slug>/99_源码与素材/product.html`)
+Always organize every `dayN/` output directory into 4 clean purpose-based subfolders (NEVER dump 20+ files flat in `dayN/`):
+- `01_成品PDF/` — `<真实中文产品名>.pdf` + `<真实中文产品名>_试看版.pdf` (auto-output by `build.mjs`)
+- `02_小红书发布/` — `xhs_slide_01.png`–`05.png` (auto-output by `build.mjs`) + `post_copy.md`
+- `03_闲鱼上架/` — `xianyu_cover.png` (auto-output by `build.mjs`) + `xianyu_listing.txt`
+- `99_源码与素材/` — `product.html`, `slides.html`, `xianyu.html`, and `assets/` (all cropped illustrations referenced as `assets/<name>.jpg`)
+
+Write a single self-contained HTML file at `output/<slug>/99_源码与素材/product.html` designed strictly for A4 printing (`210mm × 297mm`) with zero external CDN, font, or image URLs:
 - Always declare `<meta name="pdf-filename" content="<简洁真实中文产品名>">` inside `<head>` of `product.html` (e.g., `一年级数学看图列式专项一页纸`), so `build.mjs` automatically outputs `<真实中文产品名>.pdf` instead of generic `product.pdf`. For Track B, also include `<meta name="sample-pages" content="2-3">` so `build.mjs` automatically outputs `<真实中文产品名>_试看版.pdf` for Xiaohongshu's native `文件` PDF attachment.
 - Enforce `@page { size: A4; margin: 0; }` and fixed A4 `.page` containers (`width: 210mm; height: 297mm; padding: 16mm 15mm 18mm; page-break-after: always; overflow: hidden;` with `.page:last-child { page-break-after: auto; }`).
 - Use the Chinese-safe font stack: `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif`.
@@ -49,8 +55,8 @@ Write a single self-contained HTML file at `output/<slug>/product.html` designed
 
 *Completion Criterion*: `output/<slug>/product.html` exists, wraps every sheet in `.page`, references zero external URLs, and includes all three required sections.
 
-### Step 3: Generate Xiaohongshu 3:4 Carousel (`output/<slug>/slides.html`)
-Write a self-contained HTML file at `output/<slug>/slides.html` containing **exact 5** `.slide` containers (`width: 1080px; height: 1440px; overflow: hidden;`, safe padding `>= 72px`, body font size `>= 28px`, zero external URLs).
+### Step 3: Generate Xiaohongshu 3:4 Carousel (`output/<slug>/99_源码与素材/slides.html`)
+Write a self-contained HTML file at `output/<slug>/99_源码与素材/slides.html` containing **exact 5** `.slide` containers (`width: 1080px; height: 1440px; overflow: hidden;`, safe padding `>= 72px`, body font size `>= 28px`, zero external URLs).
 
 **Anti-Throttle & De-commercialization Rules (CRITICAL for Xiaohongshu)**:
 - **NEVER** include internal matrix labels (`TRACK A`, `TRACK B`, `01 / 05` slide counters) or inducement/hard-sell triggers (`免费领`, `评论区扣xx`, `私信领`, `拍下秒发`) on any Xiaohongshu slide. Keep e-commerce selling badges strictly inside `xianyu.html`. (Exception for Track B notes that genuinely attach Xiaohongshu's official native `文件` PDF: an objective top-right pill `含 X 页可打印 PDF` on `xhs_slide_01` is allowed and recommended for CTR.)
@@ -61,12 +67,12 @@ Slide structure:
 - `xhs_slide_02` **(Pain Point vs. Solution — Comparison Layout)**: 2-column contrast of "Before (混乱/假性勤奋)" vs. "After (一页纸清晰执行)".
 - `xhs_slide_03` **(Core Method — Balanced 3 Steps)**: Zero-barrier 3-step actionable breakdown anyone can draw on a blank A4 sheet today.
 - `xhs_slide_04` **(Real Walkthrough / Detail Zoom-In — Dense Save-Worthy Preview)**: Concrete filled-out example or worksheet excerpt that encourages zooming in and bookmarking.
-- `xhs_slide_05` **(Pitfalls & Natural Ending — Checklist + Open Question)**: 3 common beginner pitfalls + a warm, zero-inducement closing inviting readers to try it on plain A4 paper and answer an open-ended discussion question in the comments (NO "like/save", NO "comment keyword to get PDF", NO external links or QR codes).
+- `xhs_slide_05` **(Pitfalls & Natural Ending — Checklist + Open Question)**: 3 common beginner pitfalls + a warm, zero-inducement closing. For Track B, **NEVER** include a "下期预告" (next-episode teaser) on Slide 5 or PDF Page 6; instead, explicitly state **「附独立参考答案，打印后可单独抽走给家长对照」** (directly answering parents' #1 question in the comments) followed by an open-ended discussion question (NO "like/save", NO "comment keyword to get PDF", NO external links or QR codes). Also mention「含独立参考答案」explicitly in `post_copy.md`.
 
 *Completion Criterion*: `output/<slug>/slides.html` exists with exactly 5 `.slide` containers (`1080px × 1440px`), `>= 28px` body text, `>= 72px` padding, zero external URLs, and zero matrix/ad/inducement labels.
 
-### Step 4: Generate Xianyu 1:1 Marketplace Cover (`output/<slug>/xianyu.html`)
-Write a self-contained HTML file at `output/<slug>/xianyu.html` with a single `1080px × 1080px` `.xianyu-cover` container (`overflow: hidden;`, zero external URLs) optimized for **0.5-second readability in Xianyu's mobile 2-column search feed** and **anti-homogenization**:
+### Step 4: Generate Xianyu 1:1 Marketplace Cover (`output/<slug>/99_源码与素材/xianyu.html`)
+Write a self-contained HTML file at `output/<slug>/99_源码与素材/xianyu.html` with a single `1080px × 1080px` `.xianyu-cover` container (`overflow: hidden;`, zero external URLs) optimized for **0.5-second readability in Xianyu's mobile 2-column search feed** and **anti-homogenization**:
 - **Differentiated Palette & Composition**: Rotate background texture and accent color across consecutive issues so listings in the same shop never look like identical cloned templates.
 - **Top Zone**: 1 clean kicker pill (`电子版 PDF · 黑白直打省墨` or `6页 A4 高清 PDF`) + 1 oversized utility headline (`>= 80px`, `font-weight: 900`, `<= 14` Chinese chars, 1–2 lines) + optional compact page-count stamp (`6页 A4全套`). **NEVER** use black/yellow promo top banners.
 - **Zoomed-In Paper Stage**: 1–2 large, tilted realistic A4 sheets (`width: 600px–790px`) showing enlarged, readable core sections (`>= 22px` inside the mockup) with simulated highlighter strokes, checkmarks, or handwritten demo entries so buyers immediately see what the printed sheet looks like.
@@ -80,11 +86,11 @@ Ensure `playwright` is resolvable in the workspace (install via `npm i -D playwr
 node <skill-dir>/scripts/build.mjs output/<slug>
 ```
 
-The script outputs into `output/<slug>/`:
-- `<真实中文产品名>.pdf` (A4 print-ready PDF, auto-named from `<meta name="pdf-filename">` or `<title>`)
-- `<真实中文产品名>_试看版.pdf` (auto-generated when `<meta name="sample-pages" content="2-3">` is set — for Xiaohongshu native `文件` attachment)
-- `xhs_slide_01.png`–`xhs_slide_05.png` (2x Retina `2160×2880`)
-- `xianyu_cover.png` (2x Retina `2160×2160`)
+The script reads HTML from `99_源码与素材/` (falling back to root) and automatically outputs into `output/<slug>/`:
+- `01_成品PDF/<真实中文产品名>.pdf` (A4 print-ready PDF, auto-named from `<meta name="pdf-filename">` or `<title>`)
+- `01_成品PDF/<真实中文产品名>_试看版.pdf` (auto-generated when `<meta name="sample-pages" content="2-3">` is set — for Xiaohongshu native `文件` attachment)
+- `02_小红书发布/xhs_slide_01.png`–`xhs_slide_05.png` (2x Retina `2160×2880`)
+- `03_闲鱼上架/xianyu_cover.png` (2x Retina `2160×2160`)
 
 If `build.mjs` reports any `.page`, `.slide`, or `.xianyu-cover` overflow warning, adjust spacing or rebalance content and re-run until zero warnings remain. Visually inspect `xhs_slide_01.png`–`05.png` and `xianyu_cover.png` to verify alignment, readability, and crop safety.
 
@@ -97,14 +103,14 @@ Read [`references/copy-templates.md`](references/copy-templates.md) before writi
 
 Save and present two clearly separated, ready-to-paste publishing packages:
 1. **Asset Paths**: Exact file paths for `product.pdf`, `xhs_slide_01.png`–`05.png`, and `xianyu_cover.png` (noting that Xianyu gallery slots 2–5 reuse `xhs_slide_02.png`–`05.png`).
-2. **小红书发布包 (`output/<slug>/post_copy.md`)**:
+2. **小红书发布包 (`output/<slug>/02_小红书发布/post_copy.md`)**:
    - 3 natural first-person high-CTR title options (each `<= 20` Chinese chars; avoid clickbait course-ad phrasing)
    - **240–360 Chinese chars** zero-Markdown, **anti-AI-tone conversational plain-text body** (4–5 short natural paragraphs with concrete everyday details; **NO** `1️⃣2️⃣3️⃣4️⃣` report-style bullet lists, **NO** AI buzzwords like `闭环/伪需求/干扰源/物理隔离`, **NO** symmetric `不是…而是…` aphorisms, **NO** inducement triggers like `点赞+收藏/评论区扣【xx】/高清PDF领取`, and end with a casual everyday question + 5–6 hashtags).
    - **Mandatory Dual Anti-AI-Tone Pass (`shuorenhua` + `lieflat-less-ai-tone`)**:
      1. **Pass 1 (`shuorenhua` + `.shuorenhua.md`)**: Read `/Users/yangzie/Documents/xhs/.shuorenhua.md` and apply `shuorenhua` rules to strip empty intros, outdated year tags (`2024新教材`), salesy hype (`省妈省爸`/`干货满满`), fake engagement fluff, and forced filler phrases (`说白了`/`老实说`), while preserving exact brand/subject terms in `## 不动`.
      2. **Pass 2 (`lieflat-less-ai-tone` Mode A)**: Run `python3 /Users/yangzie/.agents/skills/lieflat-less-ai-tone/scripts/detect.py <path-to-post_copy.md>` automatically (without pausing to ask the user), fix any flagged A/B-level hits, re-run `detect.py` to confirm clean pass, and deliver the polished final copy in one turn.
    - Append a separate `=== 运营配合建议（不要复制进正文） ===` block with optimal posting windows, account hygiene reminders, and natural comment-reply wording when readers organically ask for the template.
-3. **闲鱼上架包 (`output/<slug>/xianyu_listing.txt`)**: Save as `.txt` pure plain text with **zero Markdown and zero Emoji**, structured strictly for Xianyu's real publishing mechanics:
+3. **闲鱼上架包 (`output/<slug>/03_闲鱼上架/xianyu_listing.txt`)**: Save as `.txt` pure plain text with **zero Markdown and zero Emoji**, structured strictly for Xianyu's real publishing mechanics:
    - **闲鱼宝贝描述（第一行 = 搜索标题，直接全选复制粘贴）**: Because Xianyu has NO separate title input and displays **Line 1 of the description as the listing title**, Line 1 MUST be the `<= 30`-char high-search-volume keyword string (NO `《》` book marks, NO filler prefixes like `上班族专用的`, NO invented zero-search names; front-load buyer search terms like `每日计划表pdf电子版可打印 A4自律复盘模板考研学习日程打卡表`). Leave 1 blank line, then open in a natural human-sharing tone (`自己整理排版的……`) followed by `【X页完整目录】` and `【格式与发货说明】` (avoiding `24H自动秒发` / `网盘秒发` triggers; include compliant non-refundable disclaimer).
    - **备选标题行**: 1 alternative `<= 30`-char keyword line for A/B testing.
    - **多规格 SKU 定价建议（必须勾选包邮）**: High-CTR low-price hook (`1.99元` single/2-page trial) + core full edition (`3.99元–4.99元`) + multi-pack series bundle (`9.90元–14.90元`).

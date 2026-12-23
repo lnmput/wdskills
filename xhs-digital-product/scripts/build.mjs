@@ -14,17 +14,30 @@ const rawOutDir = process.argv[2];
 if (!rawOutDir) usage();
 
 const outDir = path.resolve(rawOutDir);
-const productHtml = path.join(outDir, 'product.html');
-const slidesHtml = path.join(outDir, 'slides.html');
-const xianyuHtml = path.join(outDir, 'xianyu.html');
+const srcDir = path.join(outDir, '99_源码与素材');
+const pdfOutDir = path.join(outDir, '01_成品PDF');
+const xhsOutDir = path.join(outDir, '02_小红书发布');
+const xianyuOutDir = path.join(outDir, '03_闲鱼上架');
 
-const hasProduct = fs.existsSync(productHtml);
-const hasSlides = fs.existsSync(slidesHtml);
-const hasXianyu = fs.existsSync(xianyuHtml);
+function resolveHtml(fileName) {
+  const inSrc = path.join(srcDir, fileName);
+  if (fs.existsSync(inSrc)) return inSrc;
+  const inRoot = path.join(outDir, fileName);
+  if (fs.existsSync(inRoot)) return inRoot;
+  return null;
+}
+
+const productHtml = resolveHtml('product.html');
+const slidesHtml = resolveHtml('slides.html');
+const xianyuHtml = resolveHtml('xianyu.html');
+
+const hasProduct = Boolean(productHtml);
+const hasSlides = Boolean(slidesHtml);
+const hasXianyu = Boolean(xianyuHtml);
 
 if (!hasProduct && !hasSlides && !hasXianyu) {
   console.error(
-    `❌ Missing product.html, slides.html, and xianyu.html in: ${outDir}`
+    `❌ Missing product.html, slides.html, and xianyu.html in: ${outDir} (or ${srcDir})`
   );
   process.exit(1);
 }
@@ -110,27 +123,28 @@ try {
       .replace(/[\\/:*?"<>|]/g, '')
       .trim() || 'product';
     const pdfFilename = `${rawPdfName}.pdf`;
+    fs.mkdirSync(pdfOutDir, { recursive: true });
     await pdfPage.pdf({
-      path: path.join(outDir, pdfFilename),
+      path: path.join(pdfOutDir, pdfFilename),
       format: 'A4',
       printBackground: true,
       preferCSSPageSize: true,
       margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' }
     });
-    summaryParts.push(`${pdfFilename} (${pdfCheck.count} 页)`);
+    summaryParts.push(`01_成品PDF/${pdfFilename} (${pdfCheck.count} 页)`);
 
     // 若声明了 <meta name="sample-pages" content="2-3">，自动额外生成小红书原生「文件」免费试看版 PDF
     if (metaInfo.samplePages) {
       const sampleFilename = `${rawPdfName}_试看版.pdf`;
       await pdfPage.pdf({
-        path: path.join(outDir, sampleFilename),
+        path: path.join(pdfOutDir, sampleFilename),
         format: 'A4',
         printBackground: true,
         preferCSSPageSize: true,
         pageRanges: metaInfo.samplePages,
         margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' }
       });
-      summaryParts.push(`${sampleFilename} (试看页 ${metaInfo.samplePages})`);
+      summaryParts.push(`01_成品PDF/${sampleFilename} (试看页 ${metaInfo.samplePages})`);
     }
     await pdfPage.close();
   }
@@ -152,14 +166,15 @@ try {
     if (slides.length !== 5) {
       allWarnings.push(`Expected 5 .slide elements in slides.html, found ${slides.length}`);
     }
+    fs.mkdirSync(xhsOutDir, { recursive: true });
     for (let i = 0; i < slides.length; i++) {
       const fileName = `xhs_slide_${String(i + 1).padStart(2, '0')}.png`;
       await slides[i].screenshot({
-        path: path.join(outDir, fileName)
+        path: path.join(xhsOutDir, fileName)
       });
     }
     await slidePage.close();
-    summaryParts.push(`${slides.length} 张小红书 3:4 组图 (xhs_slide_01–${String(slides.length).padStart(2, '0')}.png)`);
+    summaryParts.push(`02_小红书发布/xhs_slide_01–${String(slides.length).padStart(2, '0')}.png`);
   }
 
   // 3. 渲染闲鱼 1:1 (1080x1080) 电商大字主图
@@ -176,11 +191,12 @@ try {
     if ((await cover.count()) === 0) {
       throw new Error('No .xianyu-cover element found in xianyu.html');
     }
+    fs.mkdirSync(xianyuOutDir, { recursive: true });
     await cover.screenshot({
-      path: path.join(outDir, 'xianyu_cover.png')
+      path: path.join(xianyuOutDir, 'xianyu_cover.png')
     });
     await xyPage.close();
-    summaryParts.push('xianyu_cover.png (1:1 主图)');
+    summaryParts.push('03_闲鱼上架/xianyu_cover.png');
   }
 
   for (const w of allWarnings) {
