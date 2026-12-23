@@ -102,16 +102,13 @@ description: Produce high-resonance WeChat Official Account articles, conflict-d
 - 使用 `read_file` **目视检查原图与裁切图**，确认文字无错字、人物头部/核心道具未被切边、中间 1:1 安全区清晰有冲击力。
 - **Completion Criterion**: `封面建议与提示词.md` 与 `封面-235x1.jpg` 均已保存并通过目视验收。
 
-### Step 5: 排版交付与微信草稿箱推送（`wewrite` 双通道 + 微信兼容校验）
-- **通道 A（默认 · `wewrite preview` 粘贴加固 HTML + `wewrite validate` 零报错校验）**：
-  默认使用最契合「杨子鳄鱼」深青/反 AI 味编辑感的 **`impeccable`** 主题（也支持按需切换 `bold-green` 森林绿、`focus-red` 聚焦红、`newspaper` 报纸风等 18 套内置主题，`wewrite themes` 可查）：
+### Step 5: 排版交付与微信草稿箱推送（双通道）
+- **通道 A（默认 · 「杨子鳄鱼」深森绿专属一键复制 HTML）**：
+  优先使用自研 [`scripts/render_wechat_html.py`](scripts/render_wechat_html.py) 生成 `公众号排版.html`——专为本号定制的**深森绿左竖条小标题 + 浅绿金句引文卡 + 暖灰圆角边框评论区卡片 + `▽` 文末互动暖灰卡**，层次最丰富、无引用框偏上问题，浏览器打开点顶部按钮直接 `Cmd+V` 粘贴到公众号后台：
   ```bash
-  wewrite preview -t impeccable --no-open \
-    -o /Users/yangzie/Documents/xhs/公众号-杨子鳄鱼/<NN>-<中文短题>/公众号排版.html \
-    /Users/yangzie/Documents/xhs/公众号-杨子鳄鱼/<NN>-<中文短题>/正文.md \
-  && wewrite validate /Users/yangzie/Documents/xhs/公众号-杨子鳄鱼/<NN>-<中文短题>/公众号排版.html
+  python3 /Users/yangzie/.agents/skills/wechat-jiuan-editorial/scripts/render_wechat_html.py /Users/yangzie/Documents/xhs/公众号-杨子鳄鱼/<NN>-<中文短题>/正文.md /Users/yangzie/Documents/xhs/公众号-杨子鳄鱼/<NN>-<中文短题>/公众号排版.html --issue-no <NN>
   ```
-  - 浏览器打开 `公众号排版.html` 后直接全选复制粘贴进公众号编辑器（已自带 `leaf` 粘贴加固，样式不丢不乱）；如需旧版深森绿顶部按钮页，可备用 `render_wechat_html.py`。
+  - 如需尝试其他通用风格主题，可按需运行 `wewrite preview -t <theme> --no-open`（18 套主题见 `wewrite themes`）。
 - **通道 B（按需 · `wewrite publish` 一键直推微信草稿箱）**：
   仅在用户明确要求“推到草稿箱”且已配置 `~/.wewrite/config.yaml`（微信 `appid` / `secret`）时执行，绝不私自推送：
   ```bash
