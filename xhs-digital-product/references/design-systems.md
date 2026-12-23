@@ -154,14 +154,22 @@ body {
 - Keep page backgrounds pure `#FFFFFF`; for Track B («豌豆爸爸»), use a **light-color print-safe palette** (fresh Pea Green `#15803D`, Coral Orange `#EA580C`, Soft Red `#DC2626` for high-contrast borders/accents/question marks + ultra-light tints `#FEF9E7` / `#DCFCE7` / `#FFEDD5` + light SVG fills `#86EFAC` / `#FEF08A` with dark strokes) so it looks bright and kid-friendly on mobile/iPad/color print AND stays 100% crisp and ink-saving on home B&W printers.
 - **Uniform Rounded Borders Only**: NEVER mix a thick single-side border (`border-top` / `border-left`) with thin borders on a `border-radius` card (it causes ugly tapered half-round corner caps); always use uniform 4-side borders (`1.4px–1.6px`) on rounded cards.
 - **Zero Orphan-Wrapping in Page Headers (页眉严格单行防孤字)**: Keep every `.sheet-title` concise (`<= 17` Chinese chars, `font-size: 14.5pt`, `white-space: nowrap;`) and move parenthetical details like `共 6 题` / `建议贴书桌` into `.sheet-sub`. Give `.meta-line` and each `.meta-item` `flex-shrink: 0; white-space: nowrap;` with compact `.meta-blank { width: 11mm; }` so neither the title nor `用时：___分` / `答对：___/6` ever wraps onto 2 lines.
+- **Inline Fill-Blank & Punctuation Box Baseline Alignment (填空线与标点框严禁错位)**: Never use large fixed `height` + `vertical-align: bottom` on `.blank-ul` alongside `.punct-sq` (causes punctuation boxes to float upward and collide with the line above). Always align both to the text baseline with generous line spacing:
+  ```css
+  .l2-sentences { font-size: 10pt; line-height: 2.35; }
+  .blank-ul { display: inline-block; border-bottom: 1.3px solid #1F2937; min-width: 19mm; height: 1.05em; vertical-align: -0.15em; margin: 0 0.8mm; }
+  .punct-sq { display: inline-block; width: 4.8mm; height: 4.8mm; border: 1.2px dashed #DC2626; border-radius: 1mm; vertical-align: -1.1mm; margin: 0 0.6mm; background: #FEF2F2; }
+  ```
+- **Clean Tianzige Practice Grids (田字格净空规范)**: Always set `.tz-row { display: flex; width: fit-content; }` so the top border never overhangs past the last cell. In printable PDF practice grids (and demo grids), **do NOT print placeholder text like `空` `空` inside the first two cells** — keep them clean empty Tianzige cells and state `开头空两格，第 2 行起顶格写` in the grid note above.
+- **Batch 3×3 Grid Illustration Cropping (多图专项统一绘本风)**: For Track B scenes with people/animals, generate ONE 3×3 white-gutter grid via `image-generator` (warm colored-pencil + soft watercolor textbook style, zero text), auto-crop all 9 panels via Pillow non-white projection (`pad = 2px`), and embed synchronously in both `product.html` and `slides.html` with container heights matching the ~4:3 crop ratio so key subjects are never clipped.
 - Separate the Answer Key (Track B) or 30-Day Review & Sign-Off (Track A) onto the final `.page` so learners cannot accidentally see answers while practicing.
 - Leave `>= 10mm` row height for handwritten tables and `>= 18mm` bottom margin so page footers never collide with content.
 
 ## 3. Xiaohongshu 5-Slide 3:4 Carousel Skeleton (`slides.html`)
 
 ### Anti-Throttle & High-CTR Visual Rules
-- **No matrix/ad headers**: Never render top bars with `TRACK A`, `TRACK B`, `01 / 05`, or bottom badges like `全套X页高清A4 PDF · 直接打印`.
-- **0.5-second mobile feed readability**: Cover headline must be `>= 80px` (`font-weight: 900`) with a highlighter underline (`--highlight: #FDE047`) on the core takeaway so it pops in 2-column feeds.
+- **No matrix/ad headers**: Never render top bars with `TRACK A`, `TRACK B`, `01 / 05`, or inducement triggers (`免费领`, `评论区扣xx`, `私信领`). For Track B notes with an official Xiaohongshu native `文件` PDF attachment, place `豌豆爸爸专项` on the top-left and a crisp high-contrast `含 X 页可打印 PDF` pill on the top-right of `xhs_slide_01`.
+- **0.3-second mobile feed readability (Track B High-CTR Slide 1)**: Never crowd 4–6 small text boxes onto `xhs_slide_01` (turns into unreadable ant-text at thumbnail size and drags CTR down to ~8%–9%). Use an oversized centered headline (`100–110px`) + high-contrast banner (`72–78px`, e.g., `#15803D` bg + `#FEF08A` text) + **1 single large center showcase** (crisp storybook illustration + `✗ 以前痛点` → `✓ 套公式后满分示范` single-line contrast). Move multi-type overviews to Slides 2–4.
 - **Fixed Brand Desk Master (Track A Cover)**: Always composite the real A4 sheet onto `../../assets/cover_desk_walnut.jpg` using exact coordinates (`left: 242.5px; top: 485px; width: 594px; height: 839px; mix-blend-mode: multiply;`) so every post shares identical high-contrast dark-walnut lamp lighting and 100% crisp Chinese typography.
 
 ```css
