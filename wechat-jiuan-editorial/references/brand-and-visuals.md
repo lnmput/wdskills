@@ -1,42 +1,51 @@
-# 「旧案旁白」品牌与视觉规范
+# 「杨子鳄鱼」品牌与视觉规范（v2.0）
 
 ## 1. 账号基础设定
 
-- **主推名称**：`旧案旁白`（备选：`荒诞档案室`、`人间离谱史`、`骗局标本`、`翻旧账的人`）
-- **定位**：真实大骗局 / 历史荒诞奇案 + 克制冷静的纪录片讲故事感
-- **简介模板**：
-  - 冷静档案风：`专写历史上真实发生过的荒诞奇案与惊天骗局。有史料可查，不编造、不煽情，定期翻开几份旧档案。`
-  - 极简版：`现实比编的离谱。只讲有据可查的真实骗局与历史奇案。`
+- **名称**：`杨子鳄鱼`（微信号：`gh_cafdc5061705`）
+- **定位**：借当下正在吵的社会/消费/职场热点说大实话，深挖评论区真实人性与普通人共鸣
+- **简介**：`聊点真实的人间事与生活清醒建议。不端着、不灌鸡汤，把日子慢慢理顺。`
+- **头像**：戴圆框眼镜、穿深绿毛衣端热茶杯的冷静扬子鳄 IP（`/Users/yangzie/Documents/xhs/公众号-杨子鳄鱼/杨子鳄鱼-头像A-喝茶IP.jpg`）
 
-## 2. 色彩与排版系统
+## 2. 色彩与排版系统（深森绿 editorial 体系）
 
 | 用途 | 色值 | 说明 |
 | --- | --- | --- |
-| 品牌深底 | `#141A21` / `#121D1B` | 头像背景、封面暗部主调 |
-| 暖纸米白 | `#EFE7D6` / `#F2EAD9` | 印章反白字、封面雾气与旧纸高光 |
-| 印章朱砂红 | `#B23426` | 唯一强调色：头像印章、正文开头圆点、小标题左竖线、文末落款 |
-| 正文炭灰 | `#2C2C2C` | 公众号正文文字色（`15px`，行距 `1.85`，字距 `0.6px`，段间距 `18px`） |
-| 重点深黑 | `#1A1A1A` | 仅用于 `<h2>` 与全文 4～6 处关键加粗 |
-| 辅助浅灰 | `#8A8A8A` | 档案编号、文末落款副文案 |
+| 品牌主强调色 | `#3D6B59` | 小标题左竖条、引文框左边框、核心金句高亮、文末分隔符 `▽`、一键复制按钮 |
+| 标题/重点深黑 | `#1E2220` | 小标题文字、关键数字/转折词加粗（全文控制在 5～8 处） |
+| 正文炭灰 | `#262928` | `16px`，行距 `1.85`，字距 `0.03em`，段间距 `18px`，两端对齐 |
+| 强调引文卡底色 | `#F5F7F6` | 搭配 `4px solid #3D6B59` 左边框，放核心金句或最扎心的一句对话 |
+| 评论/要点卡底色 | `#FAF9F6` | 搭配 `1px solid #EAE6DE` 细边框，放评论区高赞摘录、A/B 方案对比、结尾互动框 |
 
-## 3. 头像制作规范（微信圆形/方形双兼容）
+## 3. 公众号 2.35:1 封面图规范（实测经验总结）
 
-- **风格**：深墨绿/炭黑棉纸纹理底 + 居中复古金石朱砂方印，印内仅放 2 个暖米白隶书/印篆大字（如「旧案」）。
-- **关键比例**：方印宽度占整张 1:1 画布宽度的 **62%～64%**（约 63% 最佳）。
-  - 原因：正方形内接于圆形的理论极限为 `70.7%`；设为 `63%` 既保证微信聊天列表小图里印章足够大，又保留深墨外圈托底，避免方印四角被裁切或失去「印章感」。
+### 严格禁止
+- **禁用复古撕纸拼贴风**（已实测信息流点击率极低、用户审美疲劳）。
+- **禁用无情绪、无冲突的纯空镜**（如空店铺、空街道、空桌面——没有故事张力，刷到完全不想点）。
+- **禁用文字贴边排版**（微信 1:1 分享小图只保留 2.35:1 中央 **42.5%** 宽度，文字超出中央 40% 必被截断）。
 
-## 4. 公众号 2.35:1 封面图提示词模板
-
-调用 `image-generator` 时按以下结构填写（先出 16:9，再用 `scripts/crop_cover_235.py` 裁为精确 2.35:1）：
+### 范式一（主推 · 最强点击率）：「左右冲突对峙 + 居中大字提问」电影海报风
+适用：绝大多数社会热点、职场/消费争议、人物两难议题。
+- **构图公式**：
+  - **左侧**：冲突一方人物 + 关键道具与真实情绪（如发愁的店主盯着长账单）；
+  - **右侧**：冲突另一方人物或对立元素（如穿围裙扶着肚子的女员工）；
+  - **背景**：直接呼应核心处境的环境隐喻（如拉了一半的卷帘门、黄昏街景）；
+  - **正中央（严格锁在中央 36%～40% 宽度内）**：深色背景托底 + **6～10 字两行超大高对比粗黑体**（上行纯白、下行亮黄，如 `生育成本 / 谁来买单？`）。
+- **双尺寸通吃**：2.35:1 看完整左右对峙电影感；1:1 居中裁切刚好把中央 8 个大字框得严严实实。
 
 ```text
-Generate a wide cinematic 16:9 vintage editorial illustration for a WeChat Official Account cover about [具体历史奇案/年代/地点].
+Generate a cinematic 16:9 horizontal editorial poster illustration (painterly realism / prestige Chinese documentary film still aesthetic) for a WeChat article cover, designed so both a 2.35:1 crop and a centered 1:1 crop work powerfully.
 
-Visual style & mood:
-- Moody mid-century documentary poster / refined vintage lithograph editorial illustration style (like The New Yorker or a prestige crime documentary title card). Calm, intriguing, sophisticated—NOT cartoonish, NOT sensationalist.
-- Color palette matching the account brand: deep charcoal-navy sky (#141A21), warm aged parchment cream fog and paper grain (#EDE4D2), muted warm brass highlights, and a single subtle vintage vermilion-red accent (#B23426) on one small focal prop (e.g. a wax seal, red stamp, or document tab).
-- Scene & composition: keep the core focal subject horizontally centered-balanced and vertically within the middle 75% band so both a 2.35:1 wide crop and a 1:1 center share crop work cleanly.
-  - Background: [标志性历史建筑或时代场景].
-  - Foreground/Midground: [关键人物背影/侧影与核心道具].
-- STRICT requirements: NO text, NO letters, NO Chinese characters, NO numbers, NO watermarks anywhere in the image.
+Composition:
+- Left third: [人物A的真实年龄、穿着、微表情与核心道具，朝向内侧或低头看道具].
+- Right third: [人物B的真实年龄、穿着、微表情与核心道具，形成情绪对峙或无声僵局].
+- Center background: a darker, uncluttered environmental metaphor ([如拉了一半的深色卷帘门 / 暗色墙面]) creating clean contrast behind the center text.
+- Dead center (strictly confined within the middle 38% horizontal width so a 1:1 center crop never clips a single stroke): bold, clean heavy Chinese sans-serif headline text in 2 stacked lines:
+  Line 1 (pure crisp white): "[4字短词，如：生育成本]"
+  Line 2 (vibrant warm yellow): "[4字提问，如：谁来买单？]"
+- Lighting & mood: warm dusk tungsten key light contrasting with cool blue-hour shadows, grounded everyday realism, dignified and empathetic (NOT cartoonish, NOT exaggerated memes, ZERO watermarks or extra tiny text).
 ```
+
+### 范式二（备选 · 杂志高级感）：「《经济学人》式概念静物隐喻」或「单品/人物强情绪特写」
+适用：消费降级、资产缩水、宏观趋势类话题（如宝马降价实拍、失衡天平静物）。
+- 要求：**0.3 秒内能看懂隐喻或价格/情绪反差**，严禁堆砌杂乱小字，主体紧收在中央安全区。

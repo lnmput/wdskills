@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a Markdown article into a WeChat Official Account one-click-copy HTML page (旧案旁白 visual system)."""
+"""Render a Markdown article into a WeChat Official Account one-click-copy HTML page (杨子鳄鱼 v2.0 visual system)."""
 
 import argparse
 import html
@@ -10,175 +10,202 @@ from pathlib import Path
 STRONG_RE = re.compile(r"\*\*(.+?)\*\*")
 
 
-def format_inline(text: str) -> str:
+def format_inline(text: str, accent: bool = False) -> str:
     escaped = html.escape(text.strip())
-    return STRONG_RE.sub(r'<strong style="color: #1A1A1A;">\1</strong>', escaped)
+    color = "#3D6B59" if accent else "#1E2220"
+    return STRONG_RE.sub(rf'<strong style="color: {color};">\1</strong>', escaped)
 
 
 def markdown_to_wechat_blocks(md_text: str) -> tuple[str, list[str]]:
-    title = "旧案旁白"
+    title = "杨子鳄鱼"
     blocks: list[str] = []
     lines = md_text.splitlines()
+
     para_buf: list[str] = []
+    quote_buf: list[str] = []
+    list_buf: list[str] = []
+    in_footer_interact = False
+    footer_buf: list[str] = []
 
     def flush_para() -> None:
         if not para_buf:
             return
         joined = "".join(line.strip() for line in para_buf)
-        blocks.append(f'      <p style="margin: 0 0 18px 0;">{format_inline(joined)}</p>')
+        if in_footer_interact:
+            footer_buf.append(joined)
+        else:
+            blocks.append(f'      <p style="margin: 0 0 18px 0;">{format_inline(joined)}</p>')
         para_buf.clear()
+
+    def flush_quote() -> None:
+        if not quote_buf:
+            return
+        content = "<br>".join(format_inline(line) for line in quote_buf)
+        blocks.append(
+            '      <section style="margin: 0 0 22px 0; padding: 14px 18px; background: #F5F7F6; '
+            'border-left: 4px solid #3D6B59; color: #1E2220; font-size: 16px; font-weight: 700; line-height: 1.75;">\n'
+            f"        {content}\n"
+            "      </section>"
+        )
+        quote_buf.clear()
+
+    def flush_list() -> None:
+        if not list_buf:
+            return
+        if in_footer_interact:
+            footer_buf.extend(list_buf)
+            list_buf.clear()
+            return
+        items_html = []
+        for idx, item in enumerate(list_buf):
+            mb = "0" if idx == len(list_buf) - 1 else "8px"
+            items_html.append(f'        <p style="margin: 0 0 {mb} 0;">{format_inline(item)}</p>')
+        blocks.append(
+            '      <section style="margin: 0 0 22px 0; padding: 16px 18px; background: #FAF9F6; '
+            'border: 1px solid #EAE6DE; border-radius: 6px; font-size: 15px; line-height: 1.85; color: #363B38;">\n'
+            + "\n".join(items_html)
+            + "\n      </section>"
+        )
+        list_buf.clear()
+
+    def flush_all() -> None:
+        flush_para()
+        flush_quote()
+        flush_list()
 
     for raw_line in lines:
         line = raw_line.strip()
         if not line:
-            flush_para()
+            flush_all()
             continue
         if line == "---":
-            flush_para()
+            flush_all()
+            continue
+        if line == "▽":
+            flush_all()
+            blocks.append(
+                '      <p style="margin: 10px 0 20px 0; text-align: center; color: #3D6B59; '
+                'font-size: 14px; letter-spacing: 0.4em;">▽</p>'
+            )
+            in_footer_interact = True
             continue
         if line.startswith("# "):
-            flush_para()
+            flush_all()
             title = line[2:].strip()
             continue
         if line.startswith("## ") or line.startswith("### "):
-            flush_para()
+            flush_all()
             heading = line.lstrip("#").strip()
             blocks.append(
-                '      <h2 style="margin: 34px 0 16px 0; padding-left: 11px; border-left: 3px solid #B23426; '
-                'font-size: 17px; font-weight: 700; color: #1A1A1A; line-height: 1.4; letter-spacing: 0.5px;">'
-                f"{format_inline(heading)}</h2>"
+                '      <section style="margin: 30px 0 18px 0; display: flex; align-items: center;">\n'
+                '        <span style="display: inline-block; width: 4px; height: 20px; background: #3D6B59; '
+                'margin-right: 10px; border-radius: 2px;"></span>\n'
+                '        <span style="font-size: 18px; font-weight: 700; color: #1E2220; letter-spacing: 0.04em;">'
+                f"{format_inline(heading)}</span>\n"
+                "      </section>"
             )
             continue
+        if line.startswith("> "):
+            flush_para()
+            flush_list()
+            quote_buf.append(line[2:].strip())
+            continue
+        if line.startswith("- ") or line.startswith("* "):
+            flush_para()
+            flush_quote()
+            list_buf.append(line[2:].strip())
+            continue
+        flush_quote()
+        flush_list()
         para_buf.append(line)
 
-    flush_para()
+    flush_all()
+
+    if footer_buf:
+        footer_items = []
+        for idx, item in enumerate(footer_buf):
+            mb = "0" if idx == len(footer_buf) - 1 else "8px"
+            footer_items.append(f'        <p style="margin: 0 0 {mb} 0;">{format_inline(item)}</p>')
+        blocks.append(
+            '      <section style="margin: 0; padding: 16px 18px; background: #FAF9F6; border-radius: 6px; '
+            'font-size: 15px; line-height: 1.85; color: #363B38;">\n'
+            + "\n".join(footer_items)
+            + "\n      </section>"
+        )
+
     return title, blocks
 
 
-def build_html(
-    title: str,
-    blocks: list[str],
-    issue_no: str,
-    brand_name: str,
-    brand_tagline: str,
-) -> str:
+def build_html(title: str, blocks: list[str], issue_no: str, brand_name: str) -> str:
     body_html = "\n\n".join(blocks)
     safe_title = html.escape(title)
     safe_brand = html.escape(brand_name)
-    safe_tagline = html.escape(brand_tagline)
     safe_issue = html.escape(issue_no)
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{safe_brand} · 公众号排版预览（No.{safe_issue}）</title>
-  <style>
-    body {{
-      margin: 0;
-      padding: 32px 16px 64px;
-      background: #F4F3EF;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    }}
-    .toolbar {{
-      max-width: 640px;
-      margin: 0 auto 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: #14171A;
-      color: #EFE7D6;
-      padding: 12px 18px;
-      border-radius: 8px;
-      font-size: 14px;
-    }}
-    .toolbar button {{
-      background: #B23426;
-      color: #FFF;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }}
-    .toolbar button:hover {{
-      background: #9B2C1F;
-    }}
-    .paper {{
-      max-width: 640px;
-      margin: 0 auto;
-      background: #FFFFFF;
-      padding: 36px 28px;
-      border-radius: 8px;
-      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
-    }}
-    .meta-title {{
-      max-width: 640px;
-      margin: 0 auto 12px;
-      color: #666;
-      font-size: 13px;
-    }}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{safe_title}</title>
+<style>
+  body {{ margin: 0; padding: 28px 16px 80px; background: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }}
+  .toolbar {{ max-width: 680px; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; background: #13161A; color: #fff; padding: 14px 20px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }}
+  .toolbar span {{ font-size: 14px; color: #d0d4d9; }}
+  .copy-btn {{ background: #3D6B59; color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }}
+  .copy-btn:hover {{ background: #2f5647; }}
+  .paper {{ max-width: 680px; margin: 0 auto; background: #ffffff; padding: 36px 28px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }}
+</style>
 </head>
 <body>
   <div class="toolbar">
-    <span>点击右侧按钮，直接去公众号后台 <strong>Cmd+V</strong> 粘贴</span>
-    <button id="copyBtn" onclick="copyWechat()">一键复制排版</button>
+    <span>{safe_brand} · 微信公众号一键复制排版（第{safe_issue}期）</span>
+    <button class="copy-btn" onclick="copyWechat()">一键复制到公众号</button>
   </div>
-  <div class="meta-title">参考标题：{safe_title}</div>
 
   <div class="paper">
-    <section id="wechat-content" style="font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; font-size: 15px; line-height: 1.85; letter-spacing: 0.6px; color: #2C2C2C; text-align: justify;">
-
-      <p style="margin: 0 0 24px 0; font-size: 13px; color: #8A8A8A; letter-spacing: 1px;">
-        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: #B23426; margin-right: 6px; vertical-align: middle;"></span>{safe_brand} · 档案 No.{safe_issue}
-      </p>
+    <section id="wechat-article" style="font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; font-size: 16px; line-height: 1.85; color: #262928; letter-spacing: 0.03em; text-align: justify;">
 
 {body_html}
-
-      <section style="margin: 32px 0 8px 0; padding-top: 18px; border-top: 1px solid #E8E5DF; text-align: center; font-size: 13px; color: #8A8A8A; line-height: 1.8;">
-        <p style="margin: 0 0 4px 0; color: #B23426; font-weight: 600; letter-spacing: 2px;">{safe_brand}</p>
-        <p style="margin: 0;">{safe_tagline}</p>
-      </section>
 
     </section>
   </div>
 
-  <script>
-    function copyWechat() {{
-      const el = document.getElementById('wechat-content');
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      document.execCommand('copy');
-      sel.removeAllRanges();
-      const btn = document.getElementById('copyBtn');
-      btn.textContent = '已复制，去后台粘贴吧';
-      setTimeout(() => {{ btn.textContent = '一键复制排版'; }}, 2500);
-    }}
-  </script>
+<script>
+function copyWechat() {{
+  const el = document.getElementById('wechat-article');
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  try {{
+    document.execCommand('copy');
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '已复制，去公众号粘贴 ✓';
+    setTimeout(() => btn.textContent = '一键复制到公众号', 2500);
+  }} catch (e) {{
+    alert('复制失败，请手动全选正文复制');
+  }}
+  sel.removeAllRanges();
+}}
+</script>
 </body>
 </html>
 """
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render Markdown to WeChat one-click-copy HTML.")
+    parser = argparse.ArgumentParser(description="Render Markdown to WeChat one-click-copy HTML (杨子鳄鱼 v2.0).")
     parser.add_argument("src", type=Path, help="Input Markdown file")
     parser.add_argument("dst", type=Path, help="Output HTML file")
-    parser.add_argument("--issue-no", default="01", help="Archive issue number (e.g. 01, 02)")
-    parser.add_argument("--brand", default="旧案旁白", help="Account brand name")
-    parser.add_argument("--tagline", default="只讲有史料可查的真实骗局与荒诞奇案", help="Footer tagline")
+    parser.add_argument("--issue-no", default="01", help="Issue number (e.g. 05)")
+    parser.add_argument("--brand", default="杨子鳄鱼", help="Account brand name")
     args = parser.parse_args()
 
     md_text = args.src.read_text(encoding="utf-8")
     title, blocks = markdown_to_wechat_blocks(md_text)
-    html_out = build_html(title, blocks, args.issue_no, args.brand, args.tagline)
+    html_out = build_html(title, blocks, args.issue_no, args.brand)
     args.dst.parent.mkdir(parents=True, exist_ok=True)
     args.dst.write_text(html_out, encoding="utf-8")
     print(f"Saved {args.dst} ({len(blocks)} blocks)")
