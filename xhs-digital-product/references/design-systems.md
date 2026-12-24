@@ -168,7 +168,7 @@ body {
 ## 3. Xiaohongshu 5-Slide 3:4 Carousel Skeleton (`slides.html`)
 
 ### Anti-Throttle & High-CTR Visual Rules
-- **No matrix/ad headers**: Never render top bars with `TRACK A`, `TRACK B`, `01 / 05`, or inducement triggers (`免费领`, `评论区扣xx`, `私信领`). For Track B notes with an official Xiaohongshu native `文件` PDF attachment, place `豌豆爸爸专项` on the top-left and a crisp high-contrast `含 X 页可打印 PDF` pill on the top-right of `xhs_slide_01`.
+- **No matrix/ad/PDF headers**: Never render top bars with `TRACK A`, `TRACK B`, `01 / 05`, or commercial/inducement triggers (`PDF`, `可打印`, `电子版`, `免费领`, `评论区扣xx`, `私信领`). For Track B `xhs_slide_01`, place `豌豆爸爸专项` on the top-left and a clean learning-focused orange pill **`附步骤+参考答案`** on the top-right.
 - **0.3-second mobile feed readability (Track B High-CTR Slide 1)**: Never crowd 4–6 small text boxes onto `xhs_slide_01` (turns into unreadable ant-text at thumbnail size and drags CTR down to ~8%–9%). Use an oversized centered headline (`100–110px`) + high-contrast banner (`72–78px`, e.g., `#15803D` bg + `#FEF08A` text) + **1 single large center showcase** (crisp storybook illustration + `✗ 以前痛点` → `✓ 套公式后满分示范` single-line contrast). Move multi-type overviews to Slides 2–4.
 - **Fixed Brand Desk Master (Track A Cover)**: Always composite the real A4 sheet onto `../../assets/cover_desk_walnut.jpg` using exact coordinates (`left: 242.5px; top: 485px; width: 594px; height: 839px; mix-blend-mode: multiply;`) so every post shares identical high-contrast dark-walnut lamp lighting and 100% crisp Chinese typography.
 
