@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const skillsRoot = path.join(repoRoot, 'skills');
 const codexRoot = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
 
 function parseArgs(argv) {
@@ -34,12 +35,13 @@ async function exists(filePath) {
 }
 
 async function discoverSkills() {
-  const entries = await fs.readdir(repoRoot, { withFileTypes: true });
+  if (!(await exists(skillsRoot))) return [];
+  const entries = await fs.readdir(skillsRoot, { withFileTypes: true });
   const skills = [];
 
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
-    const source = path.join(repoRoot, entry.name);
+    const source = path.join(skillsRoot, entry.name);
     if (await exists(path.join(source, 'SKILL.md'))) skills.push({ name: entry.name, source });
   }
 
@@ -48,6 +50,7 @@ async function discoverSkills() {
 
 async function inspectTarget(skill, dest) {
   const target = path.join(dest, skill.name);
+  const legacySource = path.join(repoRoot, skill.name);
 
   try {
     const stat = await fs.lstat(target);
@@ -56,6 +59,7 @@ async function inspectTarget(skill, dest) {
     const link = await fs.readlink(target);
     const resolved = path.resolve(path.dirname(target), link);
     if (resolved === skill.source) return { state: 'linked', target };
+    if (resolved === legacySource) return { state: 'outdated', target, detail: `legacy symlink points to ${resolved}` };
     return { state: 'conflict', target, detail: `symlink points to ${resolved}` };
   } catch (error) {
     if (error.code === 'ENOENT') return { state: 'missing', target };
@@ -64,31 +68,41 @@ async function inspectTarget(skill, dest) {
 }
 
 function printResult(skill, result) {
-  const labels = { linked: 'OK', missing: 'MISSING', created: 'CREATED', conflict: 'CONFLICT' };
+  const labels = {
+    linked: 'OK',
+    missing: 'MISSING',
+    outdated: 'OUTDATED',
+    created: 'CREATED',
+    updated: 'UPDATED',
+    conflict: 'CONFLICT',
+  };
   const detail = result.detail ? ` — ${result.detail}` : '';
   console.log(`${labels[result.state].padEnd(8)} ${skill.name}${detail}`);
 }
 
 async function status(dest) {
   const skills = await discoverSkills();
-  if (!skills.length) throw new Error(`No top-level skill directories found in ${repoRoot}`);
+  if (!skills.length) throw new Error(`No skill directories found in ${skillsRoot}`);
 
   let conflicts = 0;
   let missing = 0;
+  let outdated = 0;
   for (const skill of skills) {
     const result = await inspectTarget(skill, dest);
     printResult(skill, result);
     if (result.state === 'conflict') conflicts += 1;
     if (result.state === 'missing') missing += 1;
+    if (result.state === 'outdated') outdated += 1;
   }
 
-  console.log(`\n${skills.length} skill(s): ${conflicts} conflict(s), ${missing} missing.`);
+  const extra = outdated ? `, ${outdated} outdated` : '';
+  console.log(`\n${skills.length} skill(s): ${conflicts} conflict(s), ${missing} missing${extra}.`);
   return conflicts ? 1 : 0;
 }
 
 async function sync(dest) {
   const skills = await discoverSkills();
-  if (!skills.length) throw new Error(`No top-level skill directories found in ${repoRoot}`);
+  if (!skills.length) throw new Error(`No skill directories found in ${skillsRoot}`);
   await fs.mkdir(dest, { recursive: true });
 
   let conflicts = 0;
@@ -97,6 +111,10 @@ async function sync(dest) {
     if (result.state === 'missing') {
       await fs.symlink(skill.source, result.target, 'dir');
       printResult(skill, { ...result, state: 'created' });
+    } else if (result.state === 'outdated') {
+      await fs.unlink(result.target);
+      await fs.symlink(skill.source, result.target, 'dir');
+      printResult(skill, { ...result, state: 'updated', detail: undefined });
     } else {
       printResult(skill, result);
       if (result.state === 'conflict') conflicts += 1;
@@ -158,6 +176,14 @@ async function selfTest() {
 
     const [first] = await discoverSkills();
     const target = path.join(tempDest, first.name);
+    await fs.unlink(target);
+    await fs.symlink(path.join(repoRoot, first.name), target, 'dir');
+    const outdated = await inspectTarget(first, tempDest);
+    if (outdated.state !== 'outdated') throw new Error('legacy symlink was not detected as outdated');
+    if (await sync(tempDest)) throw new Error('legacy symlink migration failed');
+    const migrated = await inspectTarget(first, tempDest);
+    if (migrated.state !== 'linked') throw new Error('legacy symlink was not migrated to skills/');
+
     await fs.unlink(target);
     await fs.mkdir(target);
     const conflict = await inspectTarget(first, tempDest);

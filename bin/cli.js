@@ -10,6 +10,7 @@ import prompts from 'prompts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const workspaceRoot = path.resolve(__dirname, '..');
+const skillsRoot = path.join(workspaceRoot, 'skills');
 
 async function parseSkillMetadata(skillDir) {
   const skillPath = path.join(skillDir, 'SKILL.md');
@@ -40,12 +41,17 @@ async function parseSkillMetadata(skillDir) {
 async function run() {
   console.log('\x1b[36m%s\x1b[0m', '🔍 Scanning for custom skills in workspace...');
 
-  // 1. Scan root directory for skill directories
-  const files = await fs.readdir(workspaceRoot, { withFileTypes: true });
+  // 1. Scan skills directory for skill directories
+  let files = [];
+  try {
+    files = await fs.readdir(skillsRoot, { withFileTypes: true });
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
   const skillPromises = files
-    .filter(file => file.isDirectory() && !file.name.startsWith('.') && file.name !== 'node_modules' && file.name !== 'bin')
+    .filter(file => file.isDirectory() && !file.name.startsWith('.'))
     .map(async file => {
-      const fullPath = path.join(workspaceRoot, file.name);
+      const fullPath = path.join(skillsRoot, file.name);
       try {
         await fs.access(path.join(fullPath, 'SKILL.md'));
         return await parseSkillMetadata(fullPath);

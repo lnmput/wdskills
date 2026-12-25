@@ -14,15 +14,16 @@ make update
 
 ## 新建Skill
 
-在仓库一级目录创建包含`SKILL.md`的文件夹：
+在仓库 `skills/` 目录下创建包含`SKILL.md`的文件夹：
 
 ```text
 /Users/yangzie/www/wdskills/
-└── my-new-skill/
-    ├── SKILL.md
-    ├── references/   # 可选
-    ├── scripts/      # 可选
-    └── assets/       # 可选
+└── skills/
+    └── my-new-skill/
+        ├── SKILL.md
+        ├── references/   # 可选
+        ├── scripts/      # 可选
+        └── assets/       # 可选
 ```
 
 完成后仍然只运行`make update`。

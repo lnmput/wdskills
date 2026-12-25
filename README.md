@@ -17,7 +17,7 @@ Codex本地开发采用“仓库源码 + 全局符号链接（`~/.codex/skills/`
    * **功能**：通过内置的浏览器自动访问公共电商商品页面，解析并提取完整的商品信息（如价格、主图、详情图、规格、尺码等），最终保存为符合标准 Schema 的 JSON 数据。
 
 
-3. **[`old-story-video`](old-story-video/README.md)（真人旧事有声连环画）**
+3. **[`old-story-video`](skills/old-story-video/README.md)（真人旧事有声连环画）**
    * 根据史料或口述制作中文竖屏故事，支持 Seed Audio 1.5 配音及静帧推拉、摇移。
 
 ---
