@@ -75,7 +75,7 @@ P3 <页名>：<1句简短说明>
   - Track A: **240–360 Chinese chars** (short breathable paragraphs).
   - Track B（「豌豆爸爸」专项一页纸）: **100–180 Chinese chars** (3 ultra-crisp short paragraphs: 1-sentence real homework pain point → 1-sentence what's inside the 6 pages → 1-sentence note that the 2-page sample PDF is attached below + casual question). Because all teaching value is already on the 5 visual slides and native PDF, short captions read much more naturally and avoid AI fluff.
 - **Mandatory Dual Anti-AI-Tone Pass (`shuorenhua` + `lieflat-less-ai-tone`)**:
-  1. First check `/Users/yangzie/Documents/xhs/.shuorenhua.md` (`## 不动` / `## 必改` / `## 语感样本`) and apply `shuorenhua` rules: cut empty warmups, outdated year tags (`2024新教材`), exaggeration (`干货满满`/`全网最全`/`省妈省爸`), and artificial human-like fillers (`说白了`/`老实说`).
+  1. First check [`references/shuorenhua.md`](shuorenhua.md) (symlinked at `/Users/yangzie/Documents/xhs/.shuorenhua.md`) (`## 不动` / `## 必改` / `## 语感样本`) and apply `shuorenhua` rules: cut empty warmups, outdated year tags (`2024新教材`), exaggeration (`干货满满`/`全网最全`/`省妈省爸`), artificial human-like fillers (`说白了`/`老实说`), repetitive `陪娃……后来……` openings, and unnaturally formal punctuation (inline parentheses/curly quotes).
   2. Then run `python3 /Users/yangzie/.agents/skills/lieflat-less-ai-tone/scripts/detect.py <post_copy.md>` automatically, fix any flagged A/B-level hits, and re-verify before delivering.
 
 ### Wrong vs. Right (Xiaohongshu)
