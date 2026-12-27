@@ -1,4 +1,4 @@
-# 「杨子鳄鱼」品牌与视觉规范（v2.0）
+# 「杨子鳄鱼」品牌与视觉规范（v3.2）
 
 ## 1. 账号基础设定
 
@@ -17,38 +17,38 @@
 | 强调引文卡底色 | `#F5F7F6` | 搭配 `4px solid #3D6B59` 左边框，放核心金句或最扎心的一句对话 |
 | 评论/要点卡底色 | `#FAF9F6` | 搭配 `1px solid #EAE6DE` 细边框，放评论区高赞摘录、A/B 方案对比、结尾互动框 |
 
-## 3. 公众号 2.35:1 封面图规范（实测经验总结）
+## 3. 公众号 2.35:1 长文封面 & 错峰小绿书封面规范（实测校准）
 
-### 严格禁止
+### 严格禁止（长文 2.35:1 封面）
+- **禁用「暗黑底 + 粗黄白大字压图」**：实测在手机信息流缩成 1:1 小图后极像网贷催收/律所普法/营销号广告，会直接拉垮点击率。
 - **禁用复古撕纸拼贴风**（已实测信息流点击率极低、用户审美疲劳）。
 - **禁用无情绪、无冲突的纯空镜**（如空店铺、空街道、空桌面——没有故事张力，刷到完全不想点）。
-- **禁用文字贴边排版**（微信 1:1 分享小图只保留 2.35:1 中央 **42.5%** 宽度，文字超出中央 40% 必被截断）。
+- **禁用文字或主体贴边排版**（微信 1:1 分享小图只保留 2.35:1 中央 **42.5%** 宽度，核心主体必须严格收在中央 40% 安全区）。
 
-### 范式一（主推 · 最强点击率）：「左右冲突对峙 + 居中大字提问」电影海报风
-适用：绝大多数社会热点、职场/消费争议、人物两难议题。
+### 范式一（长文主推）：「高亮度真实纪实 / 生活冲突感」无字封面
+适用：绝大多数社会热点、职场/消费争议、普通人钱袋子议题。
+- **核心原则**：靠**真实光线、鲜明人物微表情或具体道具冲突**本身抓眼球，**默认不压营销号大字**，避开“广告/营销号感”。
 - **构图公式**：
-  - **左侧**：冲突一方人物 + 关键道具与真实情绪（如发愁的店主盯着长账单）；
-  - **右侧**：冲突另一方人物或对立元素（如穿围裙扶着肚子的女员工）；
-  - **背景**：直接呼应核心处境的环境隐喻（如拉了一半的卷帘门、黄昏街景）；
-  - **正中央（严格锁在中央 36%～40% 宽度内）**：深色背景托底 + **6～10 字两行超大高对比粗黑体**（上行纯白、下行亮黄，如 `生育成本 / 谁来买单？`）。
-- **双尺寸通吃**：2.35:1 看完整左右对峙电影感；1:1 居中裁切刚好把中央 8 个大字框得严严实实。
+  - **光线与色调**：明亮自然日光、下午暖阳或真实室内办公/商场/街头纪实光，通透清晰，绝不黑压压一片；
+  - **主体布局**：冲突双方或核心人物+关键道具紧收在画面中央 40% 安全区内（兼顾 2.35:1 叙事纵深与 1:1 居中裁切）；
+  - **零杂字**：严禁出现乱码汉字、虚假标语或角落水印。
 
 ```text
-Generate a cinematic 16:9 horizontal editorial poster illustration (painterly realism / prestige Chinese documentary film still aesthetic) for a WeChat article cover, designed so both a 2.35:1 crop and a centered 1:1 crop work powerfully.
+Generate a bright, candid 16:9 horizontal editorial documentary photograph (contemporary Chinese everyday realism, 35mm lens, crisp natural daylight) for a WeChat article cover, composed so both a 2.35:1 crop and a centered 1:1 crop frame the focal tension cleanly.
 
 Composition:
-- Left third: [人物A的真实年龄、穿着、微表情与核心道具，朝向内侧或低头看道具].
-- Right third: [人物B的真实年龄、穿着、微表情与核心道具，形成情绪对峙或无声僵局].
-- Center background: a darker, uncluttered environmental metaphor ([如拉了一半的深色卷帘门 / 暗色墙面]) creating clean contrast behind the center text.
-- Dead center (strictly confined within the middle 38% horizontal width so a 1:1 center crop never clips a single stroke): bold, clean heavy Chinese sans-serif headline text in 2 stacked lines:
-  Line 1 (pure crisp white): "[4字短词，如：生育成本]"
-  Line 2 (vibrant warm yellow): "[4字提问，如：谁来买单？]"
-- Lighting & mood: warm dusk tungsten key light contrasting with cool blue-hour shadows, grounded everyday realism, dignified and empathetic (NOT cartoonish, NOT exaggerated memes, ZERO watermarks or extra tiny text).
+- Center 40% focal zone (strictly preserved in a 1:1 center crop): [核心人物的真实年龄、穿着、微表情与关键道具，呈现一眼看懂的生活/职场/消费冲突瞬间].
+- Surrounding 2.35:1 context: [真实接地气的中国当代环境细节，如写字楼外、汽车4S店、菜市场、银行柜台等，自然虚化].
+- Lighting & mood: bright, clean natural daylight or warm late-afternoon sun, authentic journalistic texture, grounded and relatable (NO dark grim shadows, NO giant poster text overlays, NO cartoonish look, ZERO watermarks or random text).
 ```
 
-### 范式二（备选 · 杂志高级感）：「《经济学人》式概念静物隐喻」或「单品/人物强情绪特写」
-适用：消费降级、资产缩水、宏观趋势类话题（如宝马降价实拍、失衡天平静物）。
-- 要求：**0.3 秒内能看懂隐喻或价格/情绪反差**，严禁堆砌杂乱小字，主体紧收在中央安全区。
+### 范式二（备选 · 杂志高级感）：「明亮概念静物隐喻」或「单品/账单强反差特写」
+适用：消费降级、资产缩水、价格暴跌类话题（如宝马降价实拍、车钥匙与合同/账单静物）。
+- 要求：**明亮通透、0.3 秒内能看懂反差**，主体严格居中于中央 40% 安全区，无文字无水印。
+
+### 范式三（仅用于 +24h 错峰小绿书）：「白底粗黑字 + 荧光黄重点划线」大字报
+- 实测第 06 期小绿书以该视觉跑出全号最高曝光（228 阅读）。
+- 仅在原创长文发布 **满 24 小时后**的错峰小绿书使用：纯白/浅米底色 + 1～2 句极简大号粗黑体金句 + 1 处核心痛点词用荧光黄高亮划线（不堆满字，留足呼吸感），标题必须与长文区分开。
 
 ---
 
