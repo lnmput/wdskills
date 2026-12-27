@@ -1,23 +1,32 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD · 风格画廊</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#20211f;font:15px system-ui,sans-serif}main{width:min(1400px,92%);margin:36px auto 100px}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ccc;padding-bottom:18px}b,small{font:600 13px monospace;color:#354dc9}h1{font-size:clamp(34px,5vw,65px);letter-spacing:-.05em;margin:28px 0 8px}p{line-height:1.65;color:#595951;margin:5px 0 18px}button,input,textarea{border:1px solid #dadad3;background:white;font:inherit;padding:10px 14px;border-radius:9px;color:inherit;min-width:0}button{cursor:pointer}button:hover,button:focus-visible{border-color:#344ce0;color:#344ce0}.on,.primary,.primary:hover{background:#3049cb;color:white;border-color:#3049cb}nav{margin:25px 0 18px}nav button{border-radius:24px}input{flex:1;min-width:185px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));gap:24px 16px}article{background:white;border-radius:14px;overflow:hidden;border:1px solid #deded8;display:flex;flex-direction:column}article:has(.on){outline:2px solid #354dc9}.pic{width:100%;border:0;padding:0;overflow:hidden;border-radius:0;background:#e8e7e1;position:relative}.pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .25s}.pic:hover img{transform:scale(1.04)}.pic b{position:absolute;top:10px;left:10px;background:white;padding:6px 9px;border-radius:6px}section{padding:14px;display:flex;flex:1;flex-direction:column}h3{margin:0 0 6px;font-size:18px}section p{font-size:13px;flex:1}footer button{flex:auto;font-size:13px;padding:9px 6px}dialog{width:min(560px,95%);border:0;border-radius:16px;padding:20px}dialog::backdrop{background:#101322aa}dialog img{width:100%;max-height:53vh;object-fit:contain;background:#f5f5f0}dialog a{color:#3049cb}textarea{width:100%}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#212121;color:white;padding:12px 24px;border-radius:12px;pointer-events:none}#compare{position:sticky;bottom:12px;box-shadow:0 4px 20px #0002;margin-top:16px}#compare[hidden]{display:none}@media(max-width:600px){#grid{grid-template-columns:1fr 1fr;gap:10px}section{padding:10px}h3{font-size:15px}nav button{font-size:13px;padding:8px}main{margin-top:20px}}
-[hidden]{display:none!important}#portrait{background:#e9edfa;border-radius:12px;margin-bottom:18px}#portrait p{margin:8px 0 0;font-size:13px}#keep{min-width:0}select{padding:5px;border:0;border-radius:5px}#compare{max-width:100%;overflow-wrap:anywhere}.portrait img{object-position:50% 28%}</style>
+[hidden]{display:none!important}#portrait{background:#e9edfa;border-radius:12px;margin-bottom:18px}#portrait p{margin:8px 0 0;font-size:13px}#keep{min-width:0}select{padding:5px;border:0;border-radius:5px}#compare{max-width:100%;overflow-wrap:anywhere}.portrait img{object-position:50% 28%}.tools{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.tools label{flex:1;min-width:150px;font-size:13px;color:#50505a}.tools select{display:block;font:inherit;font-size:15px;width:100%;margin-top:5px;border:1px solid #dadad3;padding:10px;border-radius:9px;background:white;color:#20211f}#hint{font-size:13px;margin:10px 0;color:#384383}#topic{display:block;resize:vertical;margin:0 0 10px}#recommend{margin-left:auto}#filters{margin-top:16px}</style>
 <main><header><b>WD / IMAGEGEN</b><small id="count"></small></header>
-<h1>风格画廊</h1><p>点击图片查看全图与来源。填好主题，复制指令到 Codex 即可生图。也可以勾选多个风格进行对比。</p>
-<div class="row"><input id="topic" aria-label="创作主题" placeholder="输入主题，例如：普通人如何用 AI 提升效率"><button id="recommend">复制推荐指令 ↗</button></div>
+<h1>风格画廊</h1><p>默认先推荐 5 张已有样图。复制指令到 Codex，选定风格后再生图。点击图片可查看来源。</p>
+<div class="tools">
+<label>按用途筛选<select id="use"><option value="">全部用途</option></select></label>
+<label>发布平台<select id="platform"><option value="">按内容判断</option></select></label>
+<label>决策模式<select id="mode"><option>智能推荐</option><option>全自动</option><option>手动指定</option></select></label>
+</div>
+<textarea rows="2" id="topic" aria-label="创作主题或文章正文"></textarea>
+<div class="row"><span id="hint"></span><button id="recommend" class="primary"></button></div>
 <nav id="filters"><input id="search" type="search" placeholder="搜索编号、风格或关键词" aria-label="搜索"></nav>
 <section id="portrait" hidden><div class="row"><strong>写真套系</strong><label>每种 <select id="qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select> 张</label><label><input type="checkbox" id="keep"> 保留原服装</label></div><p>复制后在 Codex 中附上本人照片。示例仅供参考，照片无需上传到画廊。</p></section><div id="grid"></div><button class="primary" id="compare" hidden></button>
 </main><dialog id="detail"></dialog><div id="toast" role="status" hidden></div>
-<script src="styles.js"></script><script>
+<script src="styles.js"></script><script src="covers.js"></script><script>
 const $=id=>document.getElementById(id), selected=new Set()
 let group='',timer
 function btn(label,fn,cls=''){let e=document.createElement('button');e.textContent=label;e.onclick=fn;e.className=cls;return e}
 function node(tag,str){let e=document.createElement(tag);e.textContent=str;return e}
 function msg(s){clearTimeout(timer);$('toast').textContent=s;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2200)}
 async function copy(ids){
- const portrait=/^E\d\d(、E\d\d)*$/.test(ids), rec=ids.startsWith('只推荐')&&group==='E'
- const topic=$('topic').value.trim()
- const text='$wd-imagegen '+ids+' '+(portrait?'根据我上传的照片生成写真，每种风格 '+(group==='E'?$('qty').value:1)+' 张。'+(group==='E'&&$('keep').checked?'保留原服装。':'')+topic:rec?'根据上传照片推荐 E 系列写真风格。'+topic:topic||'【填写主题】')
+ const topic=$('topic').value.trim(),use=$('use').value,platform=$('platform').value
+ const portrait=ids?/^E\d\d(、E\d\d)*$/.test(ids):portraits()
+ const mode=ids?'手动指定':$('mode').value
+ const task=ids?'手动指定 '+ids+'。':mode==='智能推荐'?'智能推荐 5 种风格，逐项展示已有本地样图，等我选择，暂不生图。':'全自动，选择最合适的风格直接出图。'
+ const notes=[use==='公众号封面'&&platform&&!platform.startsWith('公众号')||use==='小红书封面'&&platform&&platform!=='小红书'?'':use,platform&&platform+'封面（建议 '+formats[platform][0]+'）',!ids&&group&&group+' 系列',portrait&&'使用我上传的照片。选定后每种风格 '+(portraits()?$('qty').value:1)+' 张。'+(portraits()&&$('keep').checked?'保留原服装。':'')].filter(Boolean)
+ const text=['$wd-imagegen '+task,...notes,topic||(!portrait?'【填写主题】':'')].filter(Boolean).join('\n')
  try{await navigator.clipboard.writeText(text)}
  catch{let a=document.createElement('textarea');a.value=text;($('detail').open?$('detail'):document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(!ok){a.readOnly=true;return}a.remove()}
  if($('detail').open)$('detail').close()
@@ -31,22 +40,43 @@ function preview([id,name,desc,n,title,author,url]){
  if(/^https?:/.test(url)){let link=node('a',' 作者来源');link.href=url;link.target='_blank';link.rel='noopener';p.append(link)}}
  else if(n===0){let link=node('a',author+' · 查看原作');link.href=url;link.target='_blank';link.rel='noopener';p.append(link)}
  else p.textContent='ImageGen 拼图切片 · 本地风格示意'
- d.append(p,btn('复制指令',()=>copy(id),'primary'),btn('关闭',()=>d.close()));d.showModal();d.scrollTop=0
+ d.append(p,btn('指定此款',()=>copy(id),'primary'),btn('关闭',()=>d.close()));d.showModal();d.scrollTop=0
+}
+function portraits(){return group==='E'||$('use').value==='人像写真'}
+function controls(){
+ const mode=$('mode').value,fmt=formats[$('platform').value]
+ $('hint').textContent=(fmt?fmt.join(' · ')+'。 ':'')+({'智能推荐':'只看现有样图，不生图。','全自动':'粘贴到 Codex 后直接出图。','手动指定':'选中下方风格，或用「指定此款」直接复制编号。'})[mode]
+ $('recommend').textContent=mode==='智能推荐'?'复制推荐指令':mode==='全自动'?'复制全自动指令':'复制选中编号指令'
+ $('recommend').disabled=mode==='手动指定'&&!selected.size
 }
 function render(){
- $('portrait').hidden=group!=='E'
- $('topic').placeholder=group==='E'?'选填：例如保留发型，在海边拍摄':'输入主题，例如：普通人如何用 AI 提升效率'
- let q=$('search').value.trim().toLowerCase(),list=styles.filter(r=>r[0].startsWith(group)&&r.slice(0,3).join(' ').toLowerCase().includes(q))
+ controls()
+ const pool=uses[$('use').value]?.split(' ')
+ $('portrait').hidden=!portraits()
+ $('topic').placeholder=portraits()?'选填：例如保留发型，在海边拍摄':'输入标题或粘贴文章正文，例：普通人如何用 AI 提升效率'
+ let q=$('search').value.trim().toLowerCase(),list=styles.filter(r=>(!pool||pool.includes(r[0]))&&r[0].startsWith(group)&&r.slice(0,3).join(' ').toLowerCase().includes(q))
  $('count').textContent=list.length+' / '+styles.length+' STYLES'
  let grid=$('grid');grid.replaceChildren()
- if(!list.length)grid.append(node('p','没有匹配结果，请切换分类或关键词。'))
+ if(!list.length)grid.append(node('p','没有匹配结果，请切换用途、分类或关键词。'))
  for(let r of list){let [id,name,desc]=r,a=node('article',''),pic=btn('',()=>preview(r),'pic'),s=node('section',''),f=node('footer','')
  if(id.startsWith("E"))pic.classList.add("portrait");pic.append(picture(id,name),node('b',id))
- f.append(btn('复制指令',()=>copy(id)),btn(selected.has(id)?'✓ 已选':'+ 对比',()=>{selected.has(id)?selected.delete(id):selected.add(id);render()},selected.has(id)?'on':''))
+ f.append(btn('指定此款',()=>copy(id)),btn(selected.has(id)?'✓ 已选':'+ 选中',()=>{selected.has(id)?selected.delete(id):selected.add(id);render()},selected.has(id)?'on':''))
  s.append(node('h3',name),node('p',desc),f);a.append(pic,s);grid.append(a)}
- $('compare').hidden=!selected.size;$('compare').textContent='复制选中指令 · '+[...selected].join('、')
+ $('compare').hidden=!selected.size;$('compare').textContent='复制指定风格指令 · '+[...selected].join('、')
 }
 for(let [key,label] of Object.entries({'':'全部',A:'A 社交媒体',B:'B AI 与科技',C:'C 电商与商业',D:'D 艺术与插画',E:'E 人像写真'})){
  let b=btn(label,()=>{group=key;$('search').value='';history.replaceState(null,'','#'+key);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));render()},key?'':'on');$('filters').insertBefore(b,$('search'))}
-$('search').oninput=render;$('compare').onclick=()=>copy([...selected].join('、'));$('recommend').onclick=()=>copy('只推荐 5 种风格，暂不生图。主题：');let tab=[...document.querySelectorAll('nav button')].find(b=>b.textContent.startsWith(location.hash.slice(1).toUpperCase()+' '));if(tab)tab.click();else render()
+for(const key of Object.keys(uses))$('use').add(new Option(key,key))
+for(const key of Object.keys(formats))$('platform').add(new Option(key+' · '+formats[key][0],key))
+$('use').onchange=()=>{
+ const u=$('use').value
+ selected.clear()
+ if(u==='公众号封面'||u==='小红书封面'||u==='人像写真')$('platform').value=({'公众号封面':'公众号头条','小红书封面':'小红书'})[u]||''
+ $('filters').querySelector('button').click()
+}
+$('mode').onchange=$('platform').onchange=controls
+$('search').oninput=render
+$('compare').onclick=()=>copy([...selected].join('、'))
+$('recommend').onclick=()=>copy($('mode').value==='手动指定'?[...selected].join('、'):'')
+let tab=[...document.querySelectorAll('nav button')].find(b=>b.textContent.startsWith(location.hash.slice(1).toUpperCase()+' '));if(tab)tab.click();else render()
 </script></html>
