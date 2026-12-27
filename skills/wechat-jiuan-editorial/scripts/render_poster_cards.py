@@ -179,11 +179,15 @@ def render_stroke_card(card: dict, out_path: Path) -> None:
         # Clean warm daylight gradient fallback
         img = Image.new("RGB", (W, H), card.get("bg_color", "#D9E4EC"))
 
-    # Light subtle readability scrim in the center band so white stroked text pops cleanly
+    # Smooth vertical gradient scrim (no hard box edges) so faces at top stay clear
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     odraw = ImageDraw.Draw(overlay)
-    scrim_alpha = int(card.get("scrim_alpha", 62))
-    odraw.rectangle([0, 260, W, H - 220], fill=(15, 22, 28, scrim_alpha))
+    max_alpha = int(card.get("scrim_alpha", 95))
+    grad_start = int(H * 0.38)
+    for gy in range(grad_start, H):
+        ratio = (gy - grad_start) / max(1, H - grad_start)
+        alpha = int(max_alpha * (ratio ** 1.35))
+        odraw.line([(0, gy), (W, gy)], fill=(12, 18, 24, alpha))
     img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
     draw = ImageDraw.Draw(img)
@@ -193,11 +197,12 @@ def render_stroke_card(card: dict, out_path: Path) -> None:
     highlight_color = card.get("highlight_color", "#FFE838")
 
     max_text_w = W - 140
-    font = fit_font_for_lines(lines, max_width=max_text_w, start_size=132, min_size=76)
-    stroke_w = max(12, int(font.size * 0.12))
-    line_height = int(font.size * 1.38)
+    font = fit_font_for_lines(lines, max_width=max_text_w, start_size=128, min_size=76)
+    stroke_w = max(12, int(font.size * 0.13))
+    line_height = int(font.size * 1.36)
     total_h = line_height * len(lines)
-    start_y = (H - total_h) // 2 - 30
+    # Place text in lower-middle zone so faces in upper half remain clearly visible
+    start_y = int(H * 0.50) - int(total_h * 0.12)
 
     for idx, raw_line in enumerate(lines):
         y = start_y + idx * line_height
