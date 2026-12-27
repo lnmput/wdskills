@@ -41,12 +41,30 @@ def markdown_to_wechat_blocks(md_text: str) -> tuple[str, list[str]]:
     def flush_quote() -> None:
         if not quote_buf:
             return
-        content = "<br>".join(format_inline(line) for line in quote_buf)
+        paras: list[list[str]] = []
+        cur: list[str] = []
+        for qline in quote_buf:
+            if not qline:
+                if cur:
+                    paras.append(cur)
+                    cur = []
+            else:
+                cur.append(qline)
+        if cur:
+            paras.append(cur)
+        if not paras:
+            quote_buf.clear()
+            return
+        p_html = []
+        for idx, p_lines in enumerate(paras):
+            mb = "0" if idx == len(paras) - 1 else "10px"
+            inner = "<br>".join(format_inline(x) for x in p_lines)
+            p_html.append(f'        <p style="margin: 0 0 {mb} 0;">{inner}</p>')
         blocks.append(
             '      <section style="margin: 0 0 22px 0; padding: 14px 18px; background: #F5F7F6; '
             'border-left: 4px solid #3D6B59; color: #1E2220; font-size: 16px; font-weight: 700; line-height: 1.75;">\n'
-            f"        {content}\n"
-            "      </section>"
+            + "\n".join(p_html)
+            + "\n      </section>"
         )
         quote_buf.clear()
 
@@ -127,10 +145,10 @@ def markdown_to_wechat_blocks(md_text: str) -> tuple[str, list[str]]:
                 "      </section>"
             )
             continue
-        if line.startswith("> "):
+        if line.startswith(">"):
             flush_para()
             flush_list()
-            quote_buf.append(line[2:].strip())
+            quote_buf.append(line[1:].strip())
             continue
         if line.startswith("- ") or line.startswith("* "):
             flush_para()

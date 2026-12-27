@@ -1,0 +1,4 @@
+interface:
+  display_name: "WD 智能生图"
+  short_description: "从本地风格与提示词模板中自动选型，用 Codex 内置 ImageGen 直接出图"
+  default_prompt: "使用 $wd-imagegen 为我生成一张竖版咖啡新品海报，标题为「晨光拿铁」，暖色自然光，画幅 3:4。"

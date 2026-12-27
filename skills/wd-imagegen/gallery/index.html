@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD · 风格画廊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#20211f;font:15px system-ui,sans-serif}main{width:min(1400px,92%);margin:36px auto 100px}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ccc;padding-bottom:18px}b,small{font:600 13px monospace;color:#354dc9}h1{font-size:clamp(34px,5vw,65px);letter-spacing:-.05em;margin:28px 0 8px}p{line-height:1.65;color:#595951;margin:5px 0 18px}button,input,textarea{border:1px solid #dadad3;background:white;font:inherit;padding:10px 14px;border-radius:9px;color:inherit;min-width:0}button{cursor:pointer}button:hover,button:focus-visible{border-color:#344ce0;color:#344ce0}.on,.primary,.primary:hover{background:#3049cb;color:white;border-color:#3049cb}nav{margin:25px 0 18px}nav button{border-radius:24px}input{flex:1;min-width:185px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));gap:24px 16px}article{background:white;border-radius:14px;overflow:hidden;border:1px solid #deded8;display:flex;flex-direction:column}article:has(.on){outline:2px solid #354dc9}.pic{width:100%;border:0;padding:0;overflow:hidden;border-radius:0;background:#e8e7e1;position:relative}.pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .25s}.pic:hover img{transform:scale(1.04)}.pic b{position:absolute;top:10px;left:10px;background:white;padding:6px 9px;border-radius:6px}section{padding:14px;display:flex;flex:1;flex-direction:column}h3{margin:0 0 6px;font-size:18px}section p{font-size:13px;flex:1}footer button{flex:auto;font-size:13px;padding:9px 6px}dialog{width:min(560px,95%);border:0;border-radius:16px;padding:20px}dialog::backdrop{background:#101322aa}dialog img{width:100%;max-height:53vh;object-fit:contain;background:#f5f5f0}dialog a{color:#3049cb}textarea{width:100%}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#212121;color:white;padding:12px 24px;border-radius:12px;pointer-events:none}#compare{position:sticky;bottom:12px;box-shadow:0 4px 20px #0002;margin-top:16px}#compare[hidden]{display:none}@media(max-width:600px){#grid{grid-template-columns:1fr 1fr;gap:10px}section{padding:10px}h3{font-size:15px}nav button{font-size:13px;padding:8px}main{margin-top:20px}}
+</style>
+<main><header><b>WD / IMAGEGEN</b><small id="count"></small></header>
+<h1>风格画廊</h1><p>点击图片查看全图与来源。填好主题，复制指令到 Codex 即可生图。也可以勾选多个风格进行对比。</p>
+<div class="row"><input id="topic" aria-label="创作主题" placeholder="输入主题，例如：普通人如何用 AI 提升效率"><button id="recommend">复制推荐指令 ↗</button></div>
+<nav id="filters"><input id="search" type="search" placeholder="搜索编号、风格或关键词" aria-label="搜索"></nav>
+<div id="grid"></div><button class="primary" id="compare" hidden></button>
+</main><dialog id="detail"></dialog><div id="toast" role="status" hidden></div>
+<script src="styles.js"></script><script>
+const $=id=>document.getElementById(id), selected=new Set()
+let group='',timer
+function btn(label,fn,cls=''){let e=document.createElement('button');e.textContent=label;e.onclick=fn;e.className=cls;return e}
+function node(tag,str){let e=document.createElement(tag);e.textContent=str;return e}
+function msg(s){clearTimeout(timer);$('toast').textContent=s;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2200)}
+async function copy(ids){
+ const text='$wd-imagegen '+ids+' '+($('topic').value.trim()||'【填写主题】')
+ try{await navigator.clipboard.writeText(text)}
+ catch{let a=document.createElement('textarea');a.value=text;($('detail').open?$('detail'):document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(!ok){a.readOnly=true;return}a.remove()}
+ if($('detail').open)$('detail').close()
+ msg('已复制 · 粘贴到 Codex 使用')
+}
+function picture(id,name){let im=new Image();im.src=id+'.webp';im.alt=name;return im}
+function preview([id,name,desc,n,title,author,url]){
+ let d=$('detail');d.replaceChildren(picture(id,name),node('h2',id+' · '+name),node('p',desc))
+ let p=node('p','')
+ if(n){let a=node('a','#'+n+' '+title);a.href='https://github.com/freestylefly/awesome-gpt-image-2/blob/1622bb6547f7044acfcc7391af548e72d1b47029/data/images/case'+n+'.jpg';a.target='_blank';a.rel='noopener';p.append(a,' · '+author)
+ if(/^https?:/.test(url)){let link=node('a',' 作者来源');link.href=url;link.target='_blank';link.rel='noopener';p.append(link)}}
+ else p.textContent='ImageGen 拼图切片 · 本地风格示意'
+ d.append(p,btn('复制指令',()=>copy(id),'primary'),btn('关闭',()=>d.close()));d.showModal();d.scrollTop=0
+}
+function render(){
+ let q=$('search').value.trim().toLowerCase(),list=styles.filter(r=>r[0].startsWith(group)&&r.slice(0,3).join(' ').toLowerCase().includes(q))
+ $('count').textContent=list.length+' / '+styles.length+' STYLES'
+ let grid=$('grid');grid.replaceChildren()
+ if(!list.length)grid.append(node('p','没有匹配结果，请切换分类或关键词。'))
+ for(let r of list){let [id,name,desc]=r,a=node('article',''),pic=btn('',()=>preview(r),'pic'),s=node('section',''),f=node('footer','')
+ pic.append(picture(id,name),node('b',id))
+ f.append(btn('复制指令',()=>copy(id)),btn(selected.has(id)?'✓ 已选':'+ 对比',()=>{selected.has(id)?selected.delete(id):selected.add(id);render()},selected.has(id)?'on':''))
+ s.append(node('h3',name),node('p',desc),f);a.append(pic,s);grid.append(a)}
+ $('compare').hidden=!selected.size;$('compare').textContent='复制选中指令 · '+[...selected].join('、')
+}
+for(let [key,label] of Object.entries({'':'全部',A:'A 社交媒体',B:'B AI 与科技',C:'C 电商与商业',D:'D 艺术与插画'})){
+ let b=btn(label,()=>{group=key;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));render()},key?'':'on');$('filters').insertBefore(b,$('search'))}
+$('search').oninput=render;$('compare').onclick=()=>copy([...selected].join('、'));$('recommend').onclick=()=>copy('只推荐 5 种风格，暂不生图。主题：');render()
+</script></html>
