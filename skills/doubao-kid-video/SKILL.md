@@ -19,33 +19,33 @@ description: 制作《小学生问豆包》系列 9:16 竖屏 AI 教育课程短
 
 ## 执行流程
 
-### Step 0：锁定本期「AI 教育方法主题」并实测真豆包
-- 明确本期两个核心输入：**① 切入的教育痛点/例题**（如鸡兔同笼、作文没话写、错题总忘），**② 本期要教的 AI 使用方式/提示词技巧**（可从 [pedagogy-and-pacing.md](references/pedagogy-and-pacing.md) 的课程方法库中选取，或按用户指定）。
-- 若尚未实测：在真实豆包中分别测试「普通小白问法」与「本期教学的正确用法/提词」，确认真豆包能稳定给出理想效果；若回复不理想，现场迭代提词直至实测跑通。
-- **完成标准**：已确定本期唯一的「AI 方法主题」与例题，并拿到真实豆包验证过的有效问答逻辑。
+### Step 0：定选题（痛点 × AI 用法）→ 真豆包实测闭环
+- 明确本期两个核心输入：**① 具体教育痛点/例题**（数学/语文/作文/英语/古诗/手抄报/生活习惯），**② 本期要教的 1 种豆包使用方式/提示词技巧**（可从 [pedagogy-and-pacing.md](references/pedagogy-and-pacing.md) 选取，或按用户指定）。
+- **真豆包实测**：给用户提供 2 句可直接复制的实测话术——①「普通小白直问」（暴露痛点），②「本期教的大白话正确问法」（不剧透专业学科解法名称）。用户直接在真实豆包中测试后，将**录屏视频、对话截图或回复文字**发回；若首轮效果不够惊艳，现场微调追问词直至真豆包跑出孩子一听就懂的好效果。
+- **完成标准**：已拿到真实豆包验证过的有效问答过程，提取出核心比喻、互动步骤与关键转折句。
 
-### Step 1：编写 5 幕教学脚本与分镜表（确认门）
-- 读取 [pedagogy-and-pacing.md](references/pedagogy-and-pacing.md)，基于 Step 0 的实测结果，按 **5 幕教学结构**（小白直问 → 踩坑反差 + 亮出本期 AI 用法 → 豆包按新用法展开场景动画 → 逐行板书推理 + 思考留白 → 迁移复述与方法口诀）写出中文双人台词、每句思考停顿秒数、顶部逐行板书清单与 9:16 分镜表。
-- 将脚本发给用户确认；未获确认前不调用 Google Flow 消耗积分。
-- **完成标准**：输出完整 5 幕分镜、停顿与板书表，并获得用户明确确认。
+### Step 1：从实测提炼 5 幕教学脚本、逐行板书与停顿表（确认门①）
+- 读取 [pedagogy-and-pacing.md](references/pedagogy-and-pacing.md)，基于 Step 0 的真实豆包回复，按 **5 幕教学结构**（小白直问 → 踩坑反差 + 亮出本期 AI 用法 → 豆包按新用法展开场景/游戏动画 → 逐行板书推理 + 思考留白 → 复述验证与一句话可迁移口诀）写出中文双人台词、每句思考停顿秒数（`0.5–0.9s`）、顶部逐行板书清单与 9:16 分镜表。
+- 发给用户确认；**未获确认前不消耗 Google Flow 积分**。
+- **完成标准**：输出完整 5 幕脚本、板书与停顿表，并获得用户明确确认。
 
-### Step 2：在 Google Flow 生成 9:16 原片并质检
-- 读取 [ip-and-a8-prompts.md](references/ip-and-a8-prompts.md) 和 [flow-and-audio-pipeline.md](references/flow-and-audio-pipeline.md)，根据本期选题选定 4 套默认风格之一（`A8` / `A4` / `A5` / `A3`），并挂载对应的 2K 角色定妆图（`assets/characters/<style>.jpg`）。
-- 逐字复用该风格的固定双人 IP、9:16 上方 35% 纯留白构图锁与 `AUDIO.` 禁人声锁，在 Chrome Dev 的 Google Flow 逐镜生成独立镜头（严禁 4 秒循环硬撑）。
-- 下载到 `<项目目录>/clips/`，用 FFmpeg 拼出原片质检图目检（脸型、细线连接、人物服饰一致、无乱码文字）；不合格镜头局部重拍。
+### Step 2：Audio-First · 先出双人中文配音与思考停顿，锁定每幕精确秒数
+- 按 [flow-and-audio-pipeline.md](references/flow-and-audio-pipeline.md) 编写 `episode.json` 的台词与停顿部分，用 `uvx edge-tts`（或用户指定配音）为每句生成独立 MP3，精确测算出每一幕的总时长。
+- 按每一幕的实际秒数倒推 Google Flow 需要的独立镜头数量与单段时长（每条 6–8 秒，同场续拍可用尾帧接首帧，彻底杜绝 4 秒循环硬撑）。
+- **完成标准**：所有配音 MP3 非空、关键思考点均含 `0.5–0.9s` 停顿，且每幕精确时长与镜头切分表已锁定。
+
+### Step 3：在 Google Flow 挂纯底角色图生成 9:16 原片并质检（确认门②）
+- 读取 [ip-and-a8-prompts.md](references/ip-and-a8-prompts.md) 和 [flow-and-audio-pipeline.md](references/flow-and-audio-pipeline.md)，根据本期风格（`A8` / `A4` / `A5` / `A3`）挂载对应的 2K 纯底角色定妆图（`assets/characters/<style>.jpg`）。
+- 逐字复用该风格的官方角色语法、9:16 上方 35% 纯留白构图锁与 `AUDIO.` 禁人声锁，在 Chrome Dev 的 Google Flow 按 Step 2 的秒数规划逐镜生成独立镜头。
+- 下载到 `<项目目录>/clips/`，用 FFmpeg 拼出原片质检图给用户过目（脸型、骨架连接、人物服饰一致、无乱码文字）；不合格镜头局部重拍。
 - **完成标准**：所有计划镜头均已下载至 `clips/`，且原片质检图目检通过。
 
-### Step 3：编写 `episode.json` 并生成双人配音与思考停顿音轨
-- 按 [flow-and-audio-pipeline.md](references/flow-and-audio-pipeline.md) 创建 `episode.json`，配置每句台词、角色（`kid` / `doubao`）、句后思考停顿秒数（`pauseAfter`）、镜头切片及按台词锚定的逐行板书（`board.items`）。
-- 用 `uvx edge-tts` 为每句生成独立 MP3（小学生与豆包使用不同声线）。
-- **完成标准**：`episode.json` 校验完整、所有 MP3 非空、关键思考点均含 `0.5–0.9s` 停顿与逐行板书触发点。
-
-### Step 4：运行合成脚本并做视听与排版终检
-- 运行通用合成脚本：
+### Step 4：本地一键合成与排版终检
+- 补全 `episode.json` 的镜头切片与逐行板书锚点，运行通用合成脚本：
   ```bash
   node /Users/yangzie/www/wdskills/skills/doubao-kid-video/scripts/assemble-episode.mjs <项目目录>/episode.json
   ```
-- 查看生成的 `preview_qa.jpg` 确认：上区板书不压人物头脸、下区字幕位于安全区、无英文底噪串音、算式与文字 100% 准确、总时长落在 60–75 秒。
+- 默认静音 Flow 原音（100% 杜绝英文杂音），叠加中文双人配音、轻柔 BGM/提示音效、顶部逐行板书与底部双人色区分字幕；查看 `preview_qa.jpg` 确认排版与总时长（60–75 秒）。
 - **完成标准**：1080×1920 成片 MP4 与 `preview_qa.jpg` 均通过验收，交付成片与工程路径。
 
 ---
