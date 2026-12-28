@@ -1,47 +1,68 @@
-# 固定双人 IP、A8 吉卜力画风锁与 9:16 竖屏 Flow Prompt 模板
+# 4 大默认风格、固定双人 IP 定妆图与 9:16 竖屏 Flow Prompt 模板
 
-## 1. 固定双人 IP（全系列逐字复用，不可随意更改服饰）
+## 1. 固定双人 IP 视觉锚点（忠实还原官方豆包形象）
 
-在每一个 Google Flow 生成提示词的 `CHARACTERS.` 段落中，严格复用以下英文描述：
-
-```text
-CHARACTERS. Two original hand-inked stick figures animated within the painted 2D Studio Ghibli scene. Each has a simple pale ivory circle head finely outlined in near-black ink, two tiny solid black dot eyes, one short expressive black mouth stroke, blank ivory cheeks (no blush, cheek circles, nose, ears, or face shadows), a slender connected single-stroke ink neck, torso, arms and legs with a visible Y-shaped hip, tiny simple hands and narrow dark shoes.
-- Elementary School Kid (left): slightly shorter slender stick figure wearing a neat small red neckerchief and a compact mustard-yellow school backpack strapped on the back, leaving the thin black ink torso and limbs clearly visible.
-- Doubao AI Tutor personified (right): slightly taller friendly stick figure wearing a small sky-blue beret cap and a compact sky-blue bow tie, leaving the thin black ink torso and limbs clearly visible.
-```
-
-> **单人镜头**：如果某个特写镜头只出现其中一位角色，只保留该角色的描述，但保持其头形、五官与服饰锚点完全一致。
+- **豆包老师（具化为人物 · 参考官方头像 `assets/characters/doubao-avatar-source.png`）**：
+  - **全场唯一高辨识度红色视觉焦点**：标志性**偏分齐肩深棕色波波头短发**（一侧顺垂齐下巴、另一侧别在耳后）+ **鲜红色针织围巾** + **深灰/黑色上衣**。无论切到哪一种画风，观众 0.1 秒就能认出“这就是豆包”！
+- **小学生（小豆丁）**：
+  - 略矮一点的活泼火柴人，头顶两根翘呆毛，搭配**天蓝色小领巾 + 姜黄色小书包**（古风版为浅蓝书童服 + 竹书篓，史前版为豹纹兽皮 + 蓝布领结 + 草编小包），与豆包的红围巾形成清爽色彩对比。
 
 ---
 
-## 2. A8 吉卜力 9:16 竖屏画风、构图与静音人声锁（预留上方 35% 板书留白区）
+## 2. 4 套默认风格、2K 官方角色定妆图与透明底 PNG 素材
 
-> **场景按主题灵活切换**（不再局限于农家小院）：数学/科普户外题用「阳光小院/草地」；语文/作文/英语用「吉卜力阳光书房/窗边课桌」；画画/手抄报用「吉卜力手绘美术角/画室」；生活小问题用「温馨客厅/公园长椅」。无论切换什么场景，**画面上方 35% 必须保持干净留白（蓝天或柔和浅色墙面）供后期放逐行板书**！
+每套风格均已按官方仓库规范（无腮红、无耳朵、无肉色、纯平无场景底）内置两套可用资产：
+- **给 Google Flow 挂参考图用（纯底 2K 防串景）**：`assets/characters/<style>.jpg`（总览见 `assets/characters/all-4-styles-preview.jpg`）
+- **给封面 / 剪映 / 板书叠层用（透明底 PNG，含双人版与单人版）**：`assets/characters/transparent/<style>.png`、`<style>-kid.png`、`<style>-doubao.png`（棋盘格验收见 `assets/characters/transparent/all-4-transparent-qa.png`，生成脚本见 `scripts/make-transparent-cutouts.py`）
 
-```text
-ART DIRECTION. Vertical 9:16 full-bleed hand-inked 2D Studio Ghibli gouache animation, [SCENE_SETTING: e.g. sunny painted summer courtyard / cozy sunlit study room with wooden desk / bright art corner with watercolor jars and paper / warm park bench]. Frame the characters in the lower-middle third of the vertical composition so the top 35 percent is clean open space (deep cobalt sky with soft clouds outdoors, or smooth warm buttercream wall indoors) reserved for later blackboard overlays. Warm buttercream surfaces, leafy greens, subtle vermilion accents, cool blue-violet cast shadows. Hand-painted gouache scenery with delicate dry-brush grain, clean near-black ink outlines, flat unshaded ivory stick-figure faces, hard-edged cel shadows on objects. Edge-to-edge vertical picture, strictly NO phones, NO tablets, NO screens, NO speech bubbles, NO text, NO letters, NO numbers, NO watermarks.
-
-AUDIO. Pure subtle environmental ambience and physical sound effects only (gentle breeze, rustling leaves, soft footsteps, pencil scratch, brass whistle). Strictly NO spoken dialogue, NO human voices, NO speech, NO narration, NO English chatter, NO background music.
-```
-
-### 为什么必须强调 `top 35 percent is open sky`？
-竖屏 9:16（1080×1920）的三段式安全构图：
-- **顶部 `y = 60..620`（约 32%）**：纯天空留白 → 后期叠加**逐行手写板书**，绝不遮挡人物脑袋！
-- **中部 `y = 620..1500`（约 46%）**：小学生、豆包与融合动画道具（如小鸡小兔、天平、树木、行星等）主表演区。
-- **底部 `y = 1520..1700`**：双人对话字幕区（避开小红书/视频号/抖音底部 220px 的文案与按钮遮挡区）。
+| 风格代号 | 风格名称 | Flow 2K 纯底定妆图 | 透明底 PNG（双人/单人） | 最适合的选题类型 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`A8`（默认）** | **吉卜力水粉风（Studio Ghibli）** | `assets/characters/a8-ghibli.jpg` | `transparent/a8-ghibli*.png` | 通用首选：数学思维、自然科普、户外与奇思妙想（纯细线骨架） |
+| **`A4`** | **治愈故事风（Cozy Storytelling）** | `assets/characters/a4-cozy.jpg` | `transparent/a4-cozy*.png` | 语文作文、看图写话、英语日常、画画/手抄报、家庭习惯（瘦长纯白身，Flow 出片最稳） |
+| **`A5`** | **历史卡通风（Historical Cartoon）** | `assets/characters/a5-historical.jpg` | `transparent/a5-historical*.png` | 古诗背诵、成语典故、历史常识、古典数学（如《孙子算经》鸡兔同笼） |
+| **`A3`** | **史前洞穴搞笑风（Prehistoric Cave）** | `assets/characters/a3-prehistoric.jpg` | `transparent/a3-prehistoric*.png` | 搞笑科普、数学/科学起源、反差吐槽、脑洞十万个为什么 |
 
 ---
 
-## 3. 场景动作（`SCENE AND ACTION.`）编写规范
+## 3. 各风格 Google Flow 9:16 Prompt 模板（统一预留上方 35% 板书留白 + 严格禁人声）
 
-每个镜头只讲 **1 个清晰物理动作**，控制在 4–6 秒内演完，杜绝原地发呆或循环：
+> **9:16 竖屏三段式安全构图（全风格通用）**：
+> - **顶部 `y = 60..620`（上方 35%）**：干净蓝天或浅色纯净墙面留白 → 后期叠加**逐行手写板书**，绝不压人物头脸；
+> - **中部 `y = 620..1500`（中间 45%）**：双人表演 + 融合动画场景/道具；
+> - **底部 `y = 1520..1700`**：双人字幕安全区（避开小红书/视频号/抖音底部按钮）。
 
-- **开场求助镜**：小学生抱着作业本跑入画面、抓头皱眉摊手；豆包淡定微笑倾听。
-- **踩坑反差镜**：豆包戴上小圆框黑眼镜严肃指点讲解；小学生听懵向后仰倒、双手交叉摆手喊停。
-- **教提词镜**：豆包摘下眼镜微笑，依次举起 1、2、3 清晰手势；小学生托腮前倾、频频点头。
-- **融合场景镜（按学科替换）**：
-  - 数学·鸡兔同笼：豆包吹响金色小口哨，草地上手绘小鸡齐刷刷抬脚坐下，小兔高举前爪用两条后腿站立。
-  - 数学·植树问题：小路旁一排手绘小树苗，小学生和豆包一起数树与空隙。
-  - 科学·天空为什么蓝：阳光穿过云层棱镜散出蓝色光芒，两人仰头指着天空惊叹。
-- **思考与抢答镜**：小学生歪头掰手指思考 → 眼睛发亮、兴奋举手指向前方，豆包微笑鼓掌。
-- **击掌收尾镜**：两人开心击掌、转向镜头挥手告别，微风吹动树叶与红领巾。
+### 风格 `A8` · 吉卜力水粉风（挂载 `assets/characters/a8-ghibli.jpg`）
+```text
+CHARACTERS. Match the exact two hand-inked cel stick figures from the attached reference sheet: Left (Elementary School Kid) with plain pale ivory round head (no blush, no ears), two tiny curved hair tufts, sky-blue neckerchief, mustard-yellow backpack, single-stroke thin black ink stick body and Y-shaped hips; Right (Doubao AI Tutor) with plain pale ivory round head (no blush, no ears), asymmetrical side-parted chin-length dark brown bob haircut, bright red chunky knit scarf at her neck, single-stroke thin black ink stick body and Y-shaped hips.
+
+ART DIRECTION. Vertical 9:16 full-bleed hand-inked 2D Studio Ghibli gouache animation, [SCENE_SETTING]. Frame both characters in the lower-middle third so the top 35 percent is clean open space (cobalt sky with soft clouds or smooth warm buttercream wall) for later blackboard overlays. Delicate dry-brush gouache grain, hard-edged cel shadows, flat unshaded ivory faces. Edge-to-edge vertical picture, strictly NO phones, NO screens, NO speech bubbles, NO text, NO letters, NO numbers, NO watermarks.
+
+AUDIO. Pure subtle environmental ambience and physical sound effects only. Strictly NO spoken dialogue, NO human voices, NO speech, NO narration, NO English chatter, NO background music.
+```
+
+### 风格 `A4` · 治愈故事风（挂载 `assets/characters/a4-cozy.jpg`）
+```text
+CHARACTERS. Match the exact two minimalist white-headed cartoon characters from the attached reference sheet: pure white circular heads (no blush, no ears), slim closed tapered solid-white torsos, dark single-line stick limbs and small dark rounded mitten hands. Left (Cozy Elementary Kid) with two neat hair tufts, sky-blue neckerchief, mustard-yellow backpack; Right (Cozy Doubao AI Tutor) with asymmetrical side-parted dark brown bob haircut and bright red knit scarf over her slim white torso.
+
+ART DIRECTION. Vertical 9:16 full-bleed warm 2D Cozy Storytelling cartoon animation, [SCENE_SETTING: e.g. sunlit study room / cozy art desk / warm park bench] with soft dappled leaf shadows and pastel daylight. Keep characters in the lower-middle third so the top 35 percent is clean uncluttered sage-cream wall or soft sky for blackboard overlays. Strictly NO phones, NO screens, NO speech bubbles, NO text, NO letters, NO numbers, NO watermarks.
+
+AUDIO. Pure subtle environmental ambience and physical sound effects only. Strictly NO spoken dialogue, NO human voices, NO speech, NO English chatter, NO background music.
+```
+
+### 风格 `A5` · 历史卡通风（挂载 `assets/characters/a5-historical.jpg`）
+```text
+CHARACTERS. Match the exact two cel-shaded historical cartoon stick figures from the attached reference sheet: Left (Ancient Chinese Little Student) with two small hair buns, cream-and-sky-blue tunic, woven bamboo book-basket on back; Right (Ancient Chinese Doubao Tutor) with asymmetrical side-parted dark brown bob haircut, bright red scarf over dark charcoal traditional scholar robe, holding a rolled scroll.
+
+ART DIRECTION. Vertical 9:16 full-bleed crisp cel-shaded 2D Historical Cartoon animation, [SCENE_SETTING: e.g. sunlit ancient Chinese wooden courtyard / traditional academy / riverside pavilion]. Frame characters in the lower-middle third so the top 35 percent is clean uncluttered plaster wall or soft sky for blackboard overlays. Crisp black ink outlines, cel-shaded period details. Strictly NO phones, NO screens, NO speech bubbles, NO text, NO letters, NO numbers, NO watermarks.
+
+AUDIO. Pure subtle environmental ambience and physical sound effects only. Strictly NO spoken dialogue, NO human voices, NO speech, NO English chatter, NO background music.
+```
+
+### 风格 `A3` · 史前洞穴搞笑风（挂载 `assets/characters/a3-prehistoric.jpg`）
+```text
+CHARACTERS. Match the exact two sketchy hand-drawn prehistoric stick figures from the attached reference sheet: Left (Prehistoric Kid) with messy spiky hair tufts, spotted brown-orange leopard hide tunic, sky-blue cloth tie, woven straw pouch; Right (Prehistoric Doubao Tutor) with asymmetrical side-parted dark brown bob haircut, bright red cloth scarf over dark charcoal primitive tunic, black stick limbs.
+
+ART DIRECTION. Vertical 9:16 full-bleed A3 Prehistoric Cave hand-drawn comedy cartoon animation, [SCENE_SETTING: e.g. warm earthy ochre stone cave / sunny prehistoric meadow]. Frame characters in the lower-middle third so the top 35 percent is clean uncluttered ochre cave wall or warm sky for blackboard overlays. Rough sketchy black ink outlines, funny expressive faces. Strictly NO phones, NO screens, NO speech bubbles, NO text, NO letters, NO numbers, NO watermarks.
+
+AUDIO. Pure subtle environmental ambience and physical sound effects only. Strictly NO spoken dialogue, NO human voices, NO speech, NO English chatter, NO background music.
+```
