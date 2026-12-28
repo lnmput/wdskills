@@ -25,18 +25,28 @@ function loadPlaywright() {
 
 const configPath = process.argv[2]
 if (!configPath) {
-  console.error('用法: node assemble-episode.mjs <episode.json>')
+  console.error('用法: node assemble-episode.mjs <episode.json> [--mode=draft|prod]')
   process.exit(2)
 }
 
+const modeArg = process.argv.find(a => a.startsWith('--mode='))
 const absConfig = path.resolve(configPath)
 const baseDir = path.dirname(absConfig)
 const cfg = JSON.parse(fs.readFileSync(absConfig, 'utf8'))
 
-const W = cfg.width || 1080
-const H = cfg.height || 1920
-const FPS = cfg.fps || 30
+// 默认使用测试模式 (draft: 540x960 24fps 快速预览，省积分省时间)；传 --mode=prod 或 cfg.mode="prod" 才输出 1080x1920 高清正式版
+const MODE = (modeArg ? modeArg.split('=')[1] : (cfg.mode || 'draft')).toLowerCase()
+const IS_PROD = MODE === 'prod' || MODE === 'hd'
+const W = cfg.width || (IS_PROD ? 1080 : 540)
+const H = cfg.height || (IS_PROD ? 1920 : 960)
+const FPS = cfg.fps || (IS_PROD ? 30 : 24)
+const CRF = IS_PROD ? '18' : '24'
+const PRESET = IS_PROD ? 'medium' : 'veryfast'
+const SCALE = W / 1080
+const BOARD_H = Math.round(620 * SCALE)
+const SUB_H = Math.round(150 * SCALE)
 const resolvePath = rel => (path.isAbsolute(rel) ? rel : path.join(baseDir, rel))
+console.log(`[doubao-kid-video] mode=${IS_PROD ? 'prod' : 'draft'} (${W}x${H} @ ${FPS}fps, crf=${CRF}, preset=${PRESET})`)
 
 function run(cmd, args) {
   execFileSync(cmd, args, { stdio: 'inherit' })
@@ -113,7 +123,8 @@ function buildBoardHtml(title, visibleItems, activeIdx) {
   }).join('')
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{width:${W}px;height:620px;background:transparent;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:56px 52px 0;display:flex;flex-direction:column;align-items:center}
+  html{zoom:${SCALE}}
+  body{width:1080px;height:620px;background:transparent;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:56px 52px 0;display:flex;flex-direction:column;align-items:center}
   .board{width:100%;background:rgba(255,253,246,0.93);border:4px solid #1e293b;border-radius:30px;padding:24px 30px 28px;box-shadow:0 18px 42px rgba(15,23,42,0.22)}
   .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:12px;border-bottom:2.5px dashed #cbd5e1}
   .title{font-size:32px;font-weight:900;color:#0f172a;letter-spacing:1px}
@@ -136,7 +147,7 @@ function buildBoardHtml(title, visibleItems, activeIdx) {
   </body></html>`
 }
 
-const boardPage = await browser.newPage({ viewport: { width: W, height: 620 } })
+const boardPage = await browser.newPage({ viewport: { width: W, height: BOARD_H } })
 let boardImgIdx = 0
 
 for (const s of cfg.shots) {
@@ -184,10 +195,11 @@ for (const ln of cfg.lines) {
   }
 }
 
-const subPage = await browser.newPage({ viewport: { width: W, height: 150 } })
+const subPage = await browser.newPage({ viewport: { width: W, height: SUB_H } })
 await subPage.setContent(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:${W}px;height:150px;background:transparent;display:flex;align-items:center;justify-content:center;padding:0 54px;font-family:"PingFang SC","Hiragino Sans GB",sans-serif}
+html{zoom:${SCALE}}
+body{width:1080px;height:150px;background:transparent;display:flex;align-items:center;justify-content:center;padding:0 54px;font-family:"PingFang SC","Hiragino Sans GB",sans-serif}
 .txt{
   font-size:46px;font-weight:900;text-align:center;line-height:1.3;letter-spacing:1px;
   -webkit-text-stroke:9px rgba(15,23,42,0.88);
@@ -239,8 +251,8 @@ for (let i = 0; i < cfg.shots.length; i++) {
   run('ffmpeg', [
     '-y', '-i', clipAbs,
     '-vf', vf, '-af', af,
-    '-c:v', 'libx264', '-crf', '18', '-preset', 'fast',
-    '-c:a', 'aac', '-b:a', '192k',
+    '-c:v', 'libx264', '-crf', CRF, '-preset', PRESET,
+    '-c:a', 'aac', '-b:a', IS_PROD ? '192k' : '128k',
     outPart
   ])
   partFiles.push(outPart)
@@ -291,8 +303,8 @@ run('ffmpeg', ['-y', ...aInputs, '-filter_complex', aFilters.join(';'), '-map', 
 // 6. Overlay progressive blackboard + bottom safe-zone subtitles onto final 9:16 MP4
 const finalInputs = ['-y', '-i', mergedBase, '-i', masterAudio]
 const ovSpecs = [
-  ...boardEvents.map(b => ({ ...b, y: 20 })),
-  ...subCues.map(c => ({ ...c, y: 1520 }))
+  ...boardEvents.map(b => ({ ...b, y: Math.round(20 * SCALE) })),
+  ...subCues.map(c => ({ ...c, y: Math.round(1520 * SCALE) }))
 ]
 for (const ov of ovSpecs) finalInputs.push('-i', ov.png)
 
@@ -306,13 +318,14 @@ for (let i = 0; i < ovSpecs.length; i++) {
 }
 ovFilter = ovFilter.slice(0, -1)
 
-const finalOut = resolvePath(cfg.output || 'episode_final.mp4')
+const defaultOut = IS_PROD ? 'episode_final.mp4' : 'episode_draft.mp4'
+const finalOut = resolvePath(cfg.output || defaultOut)
 run('ffmpeg', [
   ...finalInputs,
   ...(ovFilter ? ['-filter_complex', ovFilter, '-map', '[vout]'] : ['-map', '0:v']),
   '-map', '1:a',
-  '-c:v', 'libx264', '-crf', '18', '-preset', 'fast', '-pix_fmt', 'yuv420p',
-  '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
+  '-c:v', 'libx264', '-crf', CRF, '-preset', PRESET, '-pix_fmt', 'yuv420p',
+  '-c:a', 'aac', '-b:a', IS_PROD ? '192k' : '128k', '-shortest', '-movflags', '+faststart',
   finalOut
 ])
 
