@@ -15,12 +15,16 @@
 - **给 Google Flow 挂参考图用（纯底 2K 防串景）**：`assets/characters/<style>.jpg`（总览见 `assets/characters/all-4-styles-preview.jpg`）
 - **给封面 / 剪映 / 板书叠层用（透明底 PNG，含双人版与单人版）**：`assets/characters/transparent/<style>.png`、`<style>-kid.png`、`<style>-doubao.png`（棋盘格验收见 `assets/characters/transparent/all-4-transparent-qa.png`，生成脚本见 `scripts/make-transparent-cutouts.py`）
 
-| 风格代号 | 风格名称 | Flow 2K 纯底定妆图 | 透明底 PNG（双人/单人） | 最适合的选题类型 |
-| :--- | :--- | :--- | :--- | :--- |
-| **`A8`（默认）** | **吉卜力水粉风（Studio Ghibli）** | `assets/characters/a8-ghibli.jpg` | `transparent/a8-ghibli*.png` | 通用首选：数学思维、自然科普、户外与奇思妙想（纯细线骨架） |
-| **`A4`** | **治愈故事风（Cozy Storytelling）** | `assets/characters/a4-cozy.jpg` | `transparent/a4-cozy*.png` | 语文作文、看图写话、英语日常、画画/手抄报、家庭习惯（瘦长纯白身，Flow 出片最稳） |
-| **`A5`** | **历史卡通风（Historical Cartoon）** | `assets/characters/a5-historical.jpg` | `transparent/a5-historical*.png` | 古诗背诵、成语典故、历史常识、古典数学（如《孙子算经》鸡兔同笼） |
-| **`A3`** | **史前洞穴搞笑风（Prehistoric Cave）** | `assets/characters/a3-prehistoric.jpg` | `transparent/a3-prehistoric*.png` | 搞笑科普、数学/科学起源、反差吐槽、脑洞十万个为什么 |
+| 风格代号 | 风格名称 | Flow 2K 纯底定妆图 | 透明底 PNG（双人/单人） | 9:16 明亮主舞台白板场景图（0 积分可复用） | 最适合的选题类型 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`A8`（默认）** | **清亮现代动漫风（Bright Anime）** | `assets/characters/a8-ghibli.jpg` | `transparent/a8-ghibli*.png` | `assets/scenes/a8-whiteboard-bright.jpg` | 通用首选：数学思维、自然科普、户外与奇思妙想（纯细线骨架） |
+| **`A4`** | **治愈故事风（Cozy Storytelling）** | `assets/characters/a4-cozy.jpg` | `transparent/a4-cozy*.png` | `assets/scenes/a4-cozy-whiteboard.jpg` | 语文作文、看图写话、英语日常、画画/手抄报、家庭习惯（瘦长纯白身） |
+| **`A5`** | **历史卡通风（Historical Cartoon）** | `assets/characters/a5-historical.jpg` | `transparent/a5-historical*.png` | `assets/scenes/a5-historical-whiteboard.jpg` | 古诗背诵、成语典故、历史常识、古典数学（如《孙子算经》鸡兔同笼） |
+| **`A3`** | **史前搞笑风（Prehistoric Comedy）** | `assets/characters/a3-prehistoric.jpg` | `transparent/a3-prehistoric*.png` | `assets/scenes/a3-prehistoric-whiteboard.jpg` | 搞笑科普、数学/科学起源、反差吐槽、脑洞十万个为什么 |
+
+> **全系明亮配色与同舞台衔接铁律**：
+> - 4 套明亮主舞台总览见 `assets/scenes/all-4-bright-scenes-preview.jpg`（统一 ~20% 顶部留白 + 四边完整居中洁白大展板 + 高饱和晴朗日光配色，**严禁土黄色、暗沉怀旧滤镜、发灰发闷色调**）。
+> - 同一期视频的第 1/2/3/5 幕 Flow 镜头默认锁定在**同一明亮主舞台空间的多机位切换**，脑洞/户外画面作为“脑内小剧场”切入再切回主舞台，彻底杜绝场景跳戏。
 
 ---
 
