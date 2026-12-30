@@ -1,0 +1,4 @@
+interface:
+  display_name: "印刷与插画肌理"
+  short_description: "从十种印刷与手绘技法中选择肌理，生成提示词、插画或对照标本卡"
+  default_prompt: "用 $print-textures 为同一颗梨制作针管点画和孔版网点两张对照卡，保持构图和墨色一致。"
