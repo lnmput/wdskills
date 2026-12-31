@@ -376,8 +376,9 @@
 
       const drawnSegments = [];
       const gutterSlots = new Map();
+      let loopIdx = 0;
 
-      edges.forEach((edge, idx) => {
+      edges.forEach((edge) => {
         const fromBox = nodeMap.get(edge.from);
         const toBox = nodeMap.get(edge.to);
         if (!fromBox || !toBox) return;
@@ -419,12 +420,13 @@
             [toCx, toBox.y - gap],
           ];
         } else {
-          // Fallback reverse / upward edge routed along bottom gutter
+          // Fallback reverse / upward feedback loop routed cleanly below nodes
           const x1 = fromCx;
           const y1 = fromBox.y + fromBox.h + gap;
           const x2 = toCx;
           const y2 = toBox.y + toBox.h + gap;
-          const lowY = Math.max(y1, y2) + 22 + idx * 8;
+          const lowY = Math.max(y1, y2) + 32 + loopIdx * 16;
+          loopIdx += 1;
           pts = [
             [x1, y1],
             [x1, lowY],
@@ -527,15 +529,10 @@
       const mBox = relBox(img, rootRect);
       const rects = [...hl.getClientRects()];
       if (!rects.length) return;
-      // Pick the highlight line rect closest to the mascot's upper-middle Y
-      const targetY = mBox.y + mBox.h * 0.38;
+      // Pick the rightmost highlight rect (never a left-wrapped fragment that would cross prose text)
       let best = rects[0];
-      let bestDist = Infinity;
       for (const r of rects) {
-        const ry = r.top - rootRect.top + r.height / 2;
-        const dist = Math.abs(ry - targetY);
-        if (dist < bestDist) {
-          bestDist = dist;
+        if (r.right > best.right + 4) {
           best = r;
         }
       }

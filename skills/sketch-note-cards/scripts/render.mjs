@@ -334,8 +334,14 @@ function renderBlock(block) {
     mainHtml = renderDiagram(block.diagram);
   }
 
+  const mascotOnly = Boolean(mascotUri) && !hasNote;
+  const gridCls = !hasMargin
+    ? ' no-margin'
+    : mascotOnly
+    ? ' mascot-only'
+    : '';
   return `
-    <section class="row-grid${hasMargin ? '' : ' no-margin'}">
+    <section class="row-grid${gridCls}">
       <div class="main-col">${mainHtml}</div>
       ${marginHtml}
     </section>`;
@@ -351,7 +357,8 @@ function renderTakeaway(takeaway) {
 }
 
 function renderPage(page, idx, total, deck) {
-  const pageFrac = `${idx + 1} / ${total}`;
+  const isSinglePage = total === 1;
+  const pageFrac = isSinglePage ? '' : `${idx + 1} / ${total}`;
   const headerLeft = page.runningHead || deck.title || '';
   const footerLeft = deck.author || deck.subtitle || '';
 
@@ -372,7 +379,7 @@ function renderPage(page, idx, total, deck) {
         <svg class="sketch-layer" aria-hidden="true"></svg>
         <header class="card-header">
           <span class="running-head" contenteditable="true">${escapeHtml(page.kicker || deck.subtitle || headerLeft)}</span>
-          <span class="page-num">${pageFrac}</span>
+          ${pageFrac ? `<span class="page-num">${pageFrac}</span>` : ''}
         </header>
         <div class="card-body cover-body">
           <div class="cover-head-group">
@@ -386,23 +393,26 @@ function renderPage(page, idx, total, deck) {
         ${renderTakeaway(page.takeaway)}
         <footer class="card-footer">
           <span>${escapeHtml(footerLeft)}</span>
-          <span>${pageFrac}</span>
+          ${pageFrac ? `<span>${pageFrac}</span>` : ''}
         </footer>
       </article>`;
   }
 
+  const showChapterNum = !isSinglePage && page.number !== null && page.number !== '';
   const chapterNum = page.number !== undefined ? String(page.number) : String(idx);
   return `
     <article class="card card-content" data-kind="content" data-page="${idx + 1}">
       <svg class="sketch-layer" aria-hidden="true"></svg>
       <header class="card-header">
         <span class="running-head" contenteditable="true">${escapeHtml(headerLeft)}</span>
-        <span class="page-num">${pageFrac}</span>
+        ${pageFrac ? `<span class="page-num">${pageFrac}</span>` : ''}
       </header>
       <div class="card-body">
         ${
           page.title
-            ? `<h2 class="chapter-title" contenteditable="true"><span class="chapter-num">${escapeHtml(chapterNum)}</span><span class="chapter-text">${escapeHtml(page.title)}</span></h2>`
+            ? `<h2 class="chapter-title" contenteditable="true">${
+                showChapterNum ? `<span class="chapter-num">${escapeHtml(chapterNum)}</span>` : ''
+              }<span class="chapter-text">${escapeHtml(page.title)}</span></h2>`
             : ''
         }
         ${(page.blocks || []).map(renderBlock).join('')}
@@ -410,7 +420,7 @@ function renderPage(page, idx, total, deck) {
       ${renderTakeaway(page.takeaway)}
       <footer class="card-footer">
         <span>${escapeHtml(footerLeft)}</span>
-        <span>${pageFrac}</span>
+        ${pageFrac ? `<span>${pageFrac}</span>` : ''}
       </footer>
     </article>`;
 }
@@ -452,7 +462,7 @@ function buildHtml(deck, width, height, isA4) {
     --faint: ${theme.faint};
     --accent: ${theme.accent};
     --hl: ${theme.highlight};
-    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, Georgia, serif;
+    --serif: "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
     --kaiti: "Kaiti SC", "STKaiti", KaiTi, "BiauKai", cursive, serif;
     --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
     --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -597,6 +607,10 @@ function buildHtml(deck, width, height, isA4) {
     grid-template-columns: minmax(0, 1fr) 172px;
     gap: 22px;
     align-items: start;
+  }
+  .row-grid.mascot-only {
+    grid-template-columns: minmax(0, 1fr) 114px;
+    gap: 18px;
   }
   .row-grid.no-margin {
     grid-template-columns: minmax(0, 1fr);
@@ -744,10 +758,14 @@ function buildHtml(deck, width, height, isA4) {
     line-height: 1.55;
     color: var(--muted);
     margin-top: 2px;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .fig-num {
-    color: var(--ink);
-    font-weight: 700;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    font-weight: 400;
+    margin-right: 4px;
   }
   /* Node Graph */
   .node-graph {
@@ -758,7 +776,7 @@ function buildHtml(deck, width, height, isA4) {
     padding: 10px 4px;
   }
   .node-graph.has-loop {
-    padding-bottom: 44px;
+    padding-bottom: 62px;
   }
   .ng-col {
     display: flex;

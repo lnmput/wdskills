@@ -46,7 +46,8 @@ Compress and restructure the source article into a paginated JSON deck (`cards.j
 3. **Margin notes & mascot restraint**: Put secondary explanations in the right margin (`marginNote`). **Do NOT put a mascot on every page** — judge each page individually and include a mascot on at most **30%–50% of content pages** (typically 1–2 in a 5-page deck, avoiding back-to-back pages):
    - **Add a mascot** only when a paragraph has a sharp counter-intuitive twist, critical warning, or closing emotional punch worth making the reader pause.
    - **Omit the mascot** when the page is already diagram-heavy or purely explanatory — a quiet Kaiti `marginNote` or clean whitespace reads better than forced repetition.
-4. **Schema & style details**: Read [`references/design-and-qa.md`](references/design-and-qa.md) for the exact `cards.json` schema, style replication rules (`拆/比/换/守`), and genre-specific tips (technical postmortem, opinion essay, English long-form).
+4. **Single-page vs. multi-page numbering**: When the deck has only **1 page**, automatically omit chapter numbers (no leading `1` before the title) and page fractions (`1 / 1`), and use `图 1` / `图 2` instead of `图 1.1` / `图 1.2`.
+5. **Schema & style details**: Read [`references/design-and-qa.md`](references/design-and-qa.md) for the exact `cards.json` schema, style replication rules (`拆/比/换/守`), and genre-specific tips (technical postmortem, opinion essay, English long-form).
 
 *Completion Criterion*: `cards.json` is written to the output directory, every page has a clear role (cover/TOC or 1 core point + matched diagram), and zero raw pixel coordinates appear in the JSON.
 
