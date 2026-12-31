@@ -1,0 +1,123 @@
+{
+  "title": "用代码复刻手绘知识卡片",
+  "subtitle": "书刊手记风 · 代码出图工作流",
+  "author": "@sketch-note-cards",
+  "seed": 2026,
+  "pages": [
+    {
+      "kind": "cover",
+      "kicker": "方法论 · 书刊手记风",
+      "title": "别再抽卡了：用代码画出一套手绘知识卡片",
+      "lead": "文字交给浏览器排版，==坐标现场测量==，手绘线条由固定种子 SVG 垫底绘制——随时改字重出，像素级一致。",
+      "diagram": {
+        "type": "box-diagram",
+        "title": "两种出图方式的核心差别",
+        "columns": [
+          {
+            "heading": "传统 AI 生图抽卡",
+            "items": ["改一个字要整张重抽", "中文字体与对齐不稳定", "整套卡片风格难统一"],
+            "dashed": true
+          },
+          {
+            "heading": "JSON + 代码手绘工厂",
+            "items": ["先排字，再量框，最后描线", "固定种子每次逐像素一致", "内置溢出与叠线自动自检"],
+            "highlight": true
+          }
+        ]
+      },
+      "toc": [
+        "01 为什么 100 行代码就能画出纸笔味",
+        "02 一篇长文怎么按关系选对 5 种图型",
+        "03 自动化自检与故意改坏验证"
+      ],
+      "footerNote": "示例卡片 · 双击 cards.html 可直接改字重绘"
+    },
+    {
+      "kind": "content",
+      "sectionTag": "01 / 核心原理",
+      "title": "先排字、量位置、再描线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "手绘感并不需要 250MB 的重型白板库。只要把文字当普通 HTML 排好，等字体加载完再读取每个框的真实宽高，就能在底层用 SVG 垫出自然的纸笔边框。",
+          "marginNote": "不用写死任何像素坐标，改字后框和箭头会自动跟着重画。",
+          "callout": "核心秘诀"
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "type": "node-graph",
+            "title": "手绘卡片渲染管线",
+            "nodes": [
+              { "id": "n1", "label": "JSON 内容", "shape": "rect" },
+              { "id": "n2", "label": "浏览器排字", "shape": "rounded" },
+              { "id": "n3", "label": "读取坐标", "shape": "rounded" },
+              { "id": "n4", "label": "SVG 描两遍", "shape": "rect", "highlight": true }
+            ],
+            "edges": [
+              { "from": "n1", "to": "n2" },
+              { "from": "n2", "to": "n3" },
+              { "from": "n3", "to": "n4" }
+            ]
+          },
+          "marginNote": "每条线描两遍（粗深+细浅），两头略微出头、中段微弯，立刻告别机器直角。"
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "type": "bar-chart",
+            "title": "手绘引擎代码体量对比",
+            "unit": " 行",
+            "items": [
+              { "label": "最小演示版", "value": 56 },
+              { "label": "完整画笔库", "value": 104, "highlight": true }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "content",
+      "sectionTag": "02 / 拆图与自检",
+      "title": "按内容选图型，靠自检兜底",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "长文拆卡片不要对着样式瞎挑，而是看这一段在讲什么逻辑关系。==先压缩改写，再分页配图==，一页保持两三段正文配一图一表。",
+          "marginNote": "边注和小标牌按需放，没有重点可提醒时留白比硬塞更舒服。"
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "type": "table",
+            "title": "什么内容配什么图",
+            "headers": ["内容关系", "推荐图型", "数据写法"],
+            "rows": [
+              ["流程、架构、状态变化", "节点图 (node-graph)", "只写 nodes 与 edges"],
+              ["架构对比、分层、时间线", "方框图 (box-diagram)", "按列写标题与要点"],
+              ["几个角色来回调用", "时序图 (sequence)", "写 actors 与 steps"],
+              ["数字比大小", "横条图 (bar-chart)", "写 label 与 value"],
+              ["多个方案逐项对比", "表格 (table)", "写 headers 与 rows"]
+            ],
+            "highlightRows": [0, 4]
+          }
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "type": "sequence",
+            "title": "改完布局后的验证闭环",
+            "actors": ["修改模板", "自动自检", "故意改坏"],
+            "steps": [
+              { "from": 0, "to": 1, "label": "跑通正常数据（全绿）" },
+              { "from": 1, "to": 2, "label": "注入空页/溢出/穿框" },
+              { "from": 2, "to": 1, "label": "确认每条检查真能变红", "dashed": true }
+            ]
+          },
+          "marginNote": "测试全绿不代表检查有效，必须故意改坏一处验证它确实会报错。",
+          "callout": "避坑铁律"
+        }
+      ]
+    }
+  ]
+}

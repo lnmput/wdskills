@@ -178,8 +178,56 @@ fs.mkdirSync(workDir, { recursive: true })
 // HTML 渲染模板（无框学霸笔记风 · 零系统 Emoji · 大角色说话弹跳）
 // ============================================================================
 
-// 顶部轻板书（用于 Flow 镜头上方天空留白区，同样去套娃卡片，极简纸条笔记风）
-function buildBoardHtml(title, visibleItems) {
+// 顶部轻板书：支持 style="floating"（透明无框手写大字，直接浮在治愈天空上）或默认纸条笔记风
+const FLOAT_COLOR_MAP = {
+  white:  '#ffffff',
+  orange: '#fde047',
+  yellow: '#fde047',
+  blue:   '#7dd3fc',
+  green:  '#86efac',
+  red:    '#fca5a5',
+  ink:    '#ffffff'
+}
+
+function buildBoardHtml(title, visibleItems, style = 'sheet') {
+  if (style === 'floating') {
+    const rows = visibleItems.map(it => {
+      const col = FLOAT_COLOR_MAP[it.color] || '#ffffff'
+      const struck = it._struck
+      const labelHtml = it.label ? `<span class="lbl">${escHtml(it.label)}</span>` : ''
+      return `<div class="frow ${struck ? 'struck' : ''}">
+        ${labelHtml}<span class="ftxt" style="color:${col}">${escHtml(it.text)}</span>
+      </div>`
+    }).join('')
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{zoom:${SCALE}}
+    body{width:1080px;height:680px;background:transparent;font-family:${FONT_STACK};padding:90px 56px 0;display:flex;flex-direction:column;align-items:center;gap:22px}
+    .ftitle{
+      font-size:48px;font-weight:900;color:#fde047;letter-spacing:3px;text-align:center;
+      -webkit-text-stroke:10px rgba(15,23,42,0.88);paint-order:stroke fill;
+      text-shadow:0 6px 18px rgba(0,0,0,0.45);
+    }
+    .flist{width:100%;display:flex;flex-direction:column;align-items:center;gap:20px}
+    .frow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;text-align:center;max-width:98%}
+    .lbl{
+      font-size:32px;font-weight:900;color:#0f172a;background:rgba(253,224,71,0.94);
+      padding:4px 16px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.28);
+    }
+    .ftxt{
+      font-size:46px;font-weight:900;line-height:1.38;letter-spacing:1px;
+      -webkit-text-stroke:10px rgba(15,23,42,0.90);paint-order:stroke fill;
+      text-shadow:0 6px 18px rgba(0,0,0,0.50);
+    }
+    .frow.struck .ftxt{
+      text-decoration:line-through;text-decoration-thickness:8px;text-decoration-color:#ef4444;opacity:0.86;
+    }
+    </style></head><body>
+    ${title ? `<div class="ftitle">${escHtml(title)}</div>` : ''}
+    <div class="flist">${rows}</div>
+    </body></html>`
+  }
+
   const rows = visibleItems.map(it => {
     const ink = INK_MAP[it.color] || INK_MAP.ink
     const struck = it._struck
@@ -583,7 +631,7 @@ for (const s of cfg.shots) {
         .map(it => ({ ...it, _struck: it.strikeAt !== null && it.strikeAt <= t0 + 0.01 }))
       if (visible.length === 0) continue
       const outPng = path.join(workDir, `board_${topIdx++}.png`)
-      await topPage.setContent(buildBoardHtml(s.board.title, visible), { waitUntil: 'load' })
+      await topPage.setContent(buildBoardHtml(s.board.title, visible, s.board.style || 'sheet'), { waitUntil: 'load' })
       await topPage.screenshot({ path: outPng, omitBackground: true })
       overlayEvents.push({ start: t0, end: t1, png: outPng, y: Math.round(20 * SCALE) })
       popTimes.push(t0)
