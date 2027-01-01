@@ -44,7 +44,7 @@ Top-level object:
   "author": "@handle",
   "seed": 2026,
   "theme": {
-    "paper": "#FAF8F3",
+    "paper": "#FFFFFF",
     "ink": "#1D1D1B",
     "muted": "#5C5852",
     "accent": "#C84B31",

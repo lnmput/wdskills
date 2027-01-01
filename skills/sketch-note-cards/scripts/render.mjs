@@ -23,11 +23,17 @@ const PRESET_SIZES = {
   '3:4': [810, 1080],
 };
 
+const PAPER_PRESETS = {
+  white: '#FFFFFF',
+  warm: '#FCFBF8',
+};
+
 function parseArgs(argv) {
   const opts = {
     input: null,
     out: null,
     size: 'A4',
+    paper: null,
     largeFont: false,
     pdf: true,
     htmlOnly: false,
@@ -39,6 +45,7 @@ function parseArgs(argv) {
     if (a === '--input') opts.input = argv[++i];
     else if (a === '--out') opts.out = argv[++i];
     else if (a === '--size') opts.size = argv[++i];
+    else if (a === '--paper') opts.paper = argv[++i];
     else if (a === '--large-font') opts.largeFont = true;
     else if (a === '--no-pdf') opts.pdf = false;
     else if (a === '--pdf') opts.pdf = true;
@@ -47,13 +54,19 @@ function parseArgs(argv) {
     else if (a === '--mutate-test') opts.mutateTest = true;
     else if (a === '-h' || a === '--help') {
       console.log(`Usage:
-  node render.mjs --input <cards.json> --out <dir> [--size A4|794x1123|1080x1440] [--large-font] [--no-pdf] [--html-only]
+  node render.mjs --input <cards.json> --out <dir> [--size A4|794x1123|1080x1440] [--paper white|warm|#HEX] [--large-font] [--no-pdf] [--html-only]
   node render.mjs --demo --out <dir> [--html-only]
   node render.mjs --mutate-test [--out <dir>]`);
       process.exit(0);
     }
   }
   return opts;
+}
+
+function resolvePaper(cliPaper, deckTheme) {
+  const raw = cliPaper || (deckTheme && (deckTheme.paper || deckTheme.paperPreset)) || 'white';
+  const key = String(raw).toLowerCase();
+  return PAPER_PRESETS[key] || raw;
 }
 
 function resolveSize(sizeStr) {
@@ -425,11 +438,11 @@ function renderPage(page, idx, total, deck) {
     </article>`;
 }
 
-function buildHtml(deck, width, height, isA4) {
+function buildHtml(deck, width, height, isA4, paperOverride) {
   const engineCode = fs.readFileSync(path.join(__dirname, 'sketch-engine.js'), 'utf8');
   const theme = Object.assign(
     {
-      paper: '#FCFBF8',
+      paper: '#FFFFFF',
       ink: '#1E1D1B',
       muted: '#6E6A63',
       faint: '#9A958E',
@@ -439,6 +452,7 @@ function buildHtml(deck, width, height, isA4) {
     },
     deck.theme || {}
   );
+  theme.paper = resolvePaper(paperOverride, deck.theme);
   const pages = deck.pages || [];
   const cardsHtml = pages.map((p, i) => renderPage(p, i, pages.length, deck)).join('\n');
 
@@ -757,7 +771,8 @@ function buildHtml(deck, width, height, isA4) {
     font-size: 13.5px;
     line-height: 1.55;
     color: var(--muted);
-    margin-top: 2px;
+    text-align: center;
+    margin-top: 4px;
     font-variant-numeric: lining-nums tabular-nums;
   }
   .fig-num {
@@ -776,7 +791,7 @@ function buildHtml(deck, width, height, isA4) {
     padding: 10px 4px;
   }
   .node-graph.has-loop {
-    padding-bottom: 62px;
+    padding-bottom: 44px;
   }
   .ng-col {
     display: flex;
@@ -1158,8 +1173,9 @@ async function main() {
   const scaleFactor = Number((2 / logicalScale).toFixed(3));
 
   const htmlPath = path.join(outDir, 'cards.html');
-  fs.writeFileSync(htmlPath, buildHtml(deck, logicalW, logicalH, isA4), 'utf8');
-  console.log(`✅ Generated editable HTML: ${htmlPath} (${logicalW}x${logicalH}, A4=${isA4}, scaleFactor=${scaleFactor})`);
+  const resolvedPaper = resolvePaper(opts.paper, deck.theme);
+  fs.writeFileSync(htmlPath, buildHtml(deck, logicalW, logicalH, isA4, opts.paper), 'utf8');
+  console.log(`✅ Generated editable HTML: ${htmlPath} (${logicalW}x${logicalH}, A4=${isA4}, paper=${resolvedPaper}, scaleFactor=${scaleFactor})`);
 
   if (opts.htmlOnly) return;
 

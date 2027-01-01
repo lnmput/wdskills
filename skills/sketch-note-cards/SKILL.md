@@ -64,6 +64,7 @@ node skills/sketch-note-cards/scripts/render.mjs \
 
 Useful flags:
 - `--size A4` (default `794×1123`, exports 2× PNGs + A4 `cards.pdf`) or `--size 3:4` / `--size 1080x1440`.
+- `--paper white|warm|#HEX`: Paper background preset. Defaults to `white` (`#FFFFFF`, clean for both screen and A4 printing); pass `--paper warm` for classic cream book paper (`#FCFBF8`). Also configurable via `theme.paper` in `cards.json`.
 - `--no-pdf`: Skip `cards.pdf` generation if only PNGs are needed.
 - `--large-font`: Scales logical canvas down (~0.82×) and raises `deviceScaleFactor` proportionally so fonts/strokes look larger without touching stroke math.
 - `--html-only`: Generates the standalone editable `cards.html` without requiring Playwright (user can double-click in any browser, edit text live via `contenteditable`, print to A4 PDF via browser, and strokes redraw automatically).

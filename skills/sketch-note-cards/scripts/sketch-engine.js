@@ -365,13 +365,23 @@
     const overlaps = [];
 
     // 2. Node graphs: measure real node boxes & draw connectors
+    const graphBounds = [];
     cardEl.querySelectorAll('[data-diagram="node-graph"]').forEach((graphEl) => {
       const edgesRaw = graphEl.getAttribute('data-edges');
       if (!edgesRaw) return;
       const edges = JSON.parse(edgesRaw);
+
+      // Compute exact bottom padding needed for feedback loops BEFORE measuring final positions
+      const loopCount = edges.filter((e) => e.dashed).length;
+      const desiredPadBottom = loopCount > 0 ? 40 + (loopCount - 1) * 16 + 4 : 10;
+      graphEl.style.paddingBottom = `${desiredPadBottom}px`;
+
       const nodeMap = new Map();
+      let maxContentY = 0;
       graphEl.querySelectorAll('[data-node-id]').forEach((nEl) => {
-        nodeMap.set(nEl.getAttribute('data-node-id'), relBox(nEl, rootRect));
+        const nb = relBox(nEl, rootRect);
+        nodeMap.set(nEl.getAttribute('data-node-id'), nb);
+        if (nb.y + nb.h > maxContentY) maxContentY = nb.y + nb.h;
       });
 
       const drawnSegments = [];
@@ -427,6 +437,7 @@
           const y2 = toBox.y + toBox.h + gap;
           const lowY = Math.max(y1, y2) + 32 + loopIdx * 16;
           loopIdx += 1;
+          if (lowY > maxContentY) maxContentY = lowY;
           pts = [
             [x1, y1],
             [x1, lowY],
@@ -474,6 +485,16 @@
           drawnSegments.push(seg);
         }
       });
+
+      const fig = graphEl.closest('figure.diagram-wrap');
+      const cap = fig && fig.querySelector('figcaption.fig-caption');
+      if (cap && maxContentY > 0) {
+        const capTop = relBox(cap, rootRect).y;
+        graphBounds.push({
+          caption: cap.textContent.trim().slice(0, 18),
+          gap: Math.round(capTop - maxContentY),
+        });
+      }
     });
 
     // 3. Sequence diagrams: vertical dashed lifelines + horizontal message arrows
@@ -546,7 +567,7 @@
     });
 
     svg.innerHTML = brush.toSVG();
-    return { crossings, overlaps };
+    return { crossings, overlaps, graphBounds };
   }
 
   function inkLabel(svg, x, y, text) {
@@ -704,10 +725,17 @@
         }
       });
 
-      // 5. Connector crossing & overlap check
-      const g = geomQA[idx] || { crossings: [], overlaps: [] };
+      // 5. Connector crossing, overlap & caption distance check
+      const g = geomQA[idx] || { crossings: [], overlaps: [], graphBounds: [] };
       g.crossings.forEach((msg) => errors.push(msg));
       g.overlaps.forEach((msg) => errors.push(msg));
+      (g.graphBounds || []).forEach(({ caption, gap }) => {
+        if (gap < 8) {
+          errors.push(`Caption "${caption}" is too close to diagram (${gap}px, min 8px)`);
+        } else if (gap > 26) {
+          errors.push(`Caption "${caption}" is too far from diagram (${gap}px, max 26px)`);
+        }
+      });
 
       results.push({
         page: idx + 1,
